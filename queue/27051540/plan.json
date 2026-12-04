@@ -1,0 +1,28 @@
+{
+ "build": "27051540",
+ "version": "V3.0.38.160489",
+ "uploads": [],
+ "new": [
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Cub_Cage",
+   "wiki_file": "T_ITEM_Cub_Cage.png",
+   "category": "Assets/2DArt/UI/Items/Item_Icons/UseableItems",
+   "pixel_sha256": "a4c34a243023d354594b820ad3358fd2ff843d65d1176900b789ee6429d81d00",
+   "png": "png/Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Cub_Cage.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Cub_Cage_Full",
+   "wiki_file": "T_ITEM_Cub_Cage_Full.png",
+   "category": "Assets/2DArt/UI/Items/Item_Icons/UseableItems",
+   "pixel_sha256": "7e5bc13e0cd2acf379b37defa20891af88767f954a23e053ee9b1b703353cbb7",
+   "png": "png/Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Cub_Cage_Full.png"
+  }
+ ],
+ "historical": [],
+ "review": [],
+ "name_conflicts": [],
+ "hash_only": [],
+ "not_textures": [],
+ "ignored_recooked": 0,
+ "unchanged": 7833
+}
