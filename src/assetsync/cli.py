@@ -6,6 +6,9 @@
   redirects  queue display-name redirects (ITEM_, ACH_ and CRE_; see redirects.py)
   publish    carry out queued plans on the wiki (dry run unless --live)
   resolve    record a decision about a texture in review (--upload / --adopt / --ignore)
+
+Every command takes --target (default: $ASSETSYNC_TARGET, else live). A target is one wiki
+with its own ledger and queue folders; see targets.py.
 """
 
 from __future__ import annotations
@@ -17,13 +20,23 @@ import os
 import re
 import shutil
 import sys
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import ledger as L
-from .export import export_textures, hash_exports
-from .filepage import mark_historical, new_file_page, redirect_page, redirect_target
+from .categories import CATEGORY_PAGE, plan_categories
+from .export import export_textures, find_png, hash_exports
+from .filepage import (
+    folder_categories,
+    keep_folder_category,
+    mark_historical,
+    new_file_page,
+    redirect_page,
+    redirect_target,
+    retarget_redirect,
+    revive_file_page,
+)
+from .pixels import psnr
 from .redirects import (
     KEEP,
     WRITE,
@@ -32,13 +45,12 @@ from .redirects import (
     plan_redirects,
     redirect_action,
 )
+from .targets import TARGETS, Target, default_target_name
 from .wiki import MediaWikiClient, MediaWikiError
+from .wikifiles import download, file_info, image_usage, redirects_to
 
 # Finalizers run from the Data workspace; it tells us where this repo is checked out.
 REPO_ROOT = Path(os.environ.get("ICARUS_CONSUMER_REPO_DIR") or Path.cwd())
-API_URL = "https://icarus.wiki.gg/api.php"
-USER_AGENT = "IcarusWiki-AssetSync/0.1 (https://github.com/IcarusWiki/AssetSync)"
-BOT_MIN_WRITE_INTERVAL_SECONDS = 2.0
 REDIRECT_PURPOSE = {"ITEM": "{{Item icon}}", "ACH": "achievement icons", "CRE": "creature icons"}
 
 
@@ -53,9 +65,24 @@ def _build_label(explicit: str | None) -> str:
     return explicit or os.environ.get("ICARUS_BUILD_ID") or dt.date.today().isoformat()
 
 
+def _target(args: argparse.Namespace) -> Target:
+    return TARGETS[args.target]
+
+
 def _write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def game_version(version_file: Path) -> str:
+    """The build's own version label from a version.json ({"Version": {"Major", "Minor", "Patch",
+    "Changelist"}}), e.g. V3.0.26.156677: what the game shows as "REV. 3.0.26.156677-...".
+
+    The label is used even when the wiki has no changelog page for it yet: knowing the exact
+    build matters more (user rule, 2026-12-02).
+    """
+    v = json.loads(version_file.read_text(encoding="utf-8-sig"))["Version"]
+    return f"V{v['Major']}.{v['Minor']}.{v['Patch']}.{v['Changelist']}"
 
 
 def latest_changelog_version(client: MediaWikiClient) -> str | None:
@@ -101,7 +128,7 @@ def cmd_processor(args: argparse.Namespace) -> None:
     ue4export = _env_path("UE4EXPORT_EXE")
     from .manifest import scan
 
-    ledger = L.Ledger.load(REPO_ROOT / "ledger")
+    ledger = L.Ledger.load(_target(args).ledger(REPO_ROOT))
 
     scanned = scan([pak_file])
     if not scanned:
@@ -140,12 +167,11 @@ class Partials:
     scanned: dict[str, str]
     pixels: dict[str, str]
     not_textures: set[str]
-    export_roots: list[Path]  # each holds Icarus/Content/<texture>.png
+    export_roots: list[Path]  # Ue4Export output directories (see export.find_png)
 
     def png(self, texture: str) -> Path | None:
         for root in self.export_roots:
-            path = root / "Icarus" / "Content" / f"{texture}.png"
-            if path.exists():
+            if (path := find_png(root, texture)) is not None:
                 return path
         return None
 
@@ -179,17 +205,24 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         print(f"No processor output (scan.json) under {args.partials_dir}; nothing to finalize.")
         return
     scanned, pixels = partials.scanned, partials.pixels
-    ledger_dir = REPO_ROOT / "ledger"
+    target = _target(args)
+    ledger_dir = target.ledger(REPO_ROOT)
     ledger = L.Ledger.load(ledger_dir)
     build = _build_label(args.build)
-    version = args.version or latest_changelog_version(MediaWikiClient(API_URL, user_agent=USER_AGENT))
+    version_file = args.version_file or (Path(f) if (f := os.environ.get("ICARUS_VERSION_FILE")) else None)
+    if args.version:
+        version = args.version
+    elif version_file is not None:
+        version = game_version(version_file)
+    else:  # no install at hand: assume the newest changelog on the wiki
+        version = latest_changelog_version(target.client(login=False))
 
     changes = L.diff(ledger, scanned)
     plan = L.plan_update(
         ledger, scanned, changes, pixels, build=build, version=version, not_textures=partials.not_textures
     )
 
-    queue = REPO_ROOT / "queue" / build
+    queue = target.queue(REPO_ROOT) / build
     for item in plan["uploads"] + plan["new"]:
         png = partials.png(item["texture"])
         if png is not None:
@@ -208,13 +241,14 @@ def cmd_finalize(args: argparse.Namespace) -> None:
 
 
 def cmd_redirects(args: argparse.Namespace) -> None:
-    ledger = L.Ledger.load(REPO_ROOT / "ledger")
-    found = all_redirects(args.data_root, L.synced_textures(ledger))
+    target = _target(args)
+    ledger = L.Ledger.load(target.ledger(REPO_ROOT))
+    found = all_redirects(args.data_root, L.synced_textures(ledger), L.wiki_names(ledger))
     plan = plan_redirects(ledger.redirects, found.wanted)
     plan["conflicts"] = found.conflicts
     plan["skipped"] = found.skipped
     plan["review"] = new_reviews(found.review, ledger.redirect_review)
-    queue = REPO_ROOT / "queue" / _build_label(args.build)
+    queue = target.queue(REPO_ROOT) / _build_label(args.build)
     _write_json(queue / "redirects.json", plan)
     per_prefix: dict[str, int] = {}
     for name in found.wanted:
@@ -229,28 +263,22 @@ def cmd_redirects(args: argparse.Namespace) -> None:
 
 
 def cmd_publish(args: argparse.Namespace) -> None:
-    ledger_dir = REPO_ROOT / "ledger"
+    target = _target(args)
+    ledger_dir = target.ledger(REPO_ROOT)
     ledger = L.Ledger.load(ledger_dir)
-    queue_root = REPO_ROOT / "queue"
+    queue_root = target.queue(REPO_ROOT)
     batches = sorted(p for p in queue_root.iterdir() if p.is_dir()) if queue_root.exists() else []
     if not batches:
         print("Queue is empty.")
         return
 
-    client = None
-    if args.live:
-        client = MediaWikiClient(
-            API_URL,
-            user_agent=USER_AGENT,
-            username=os.environ.get("WIKIGG_USERNAME"),
-            password=os.environ.get("WIKIGG_APP_PASSWORD"),
-            min_edit_interval_seconds=BOT_MIN_WRITE_INTERVAL_SECONDS,
-        )
-        client.login()
+    print(f"Target: {target.label}, ledger {target.ledger_dir}/")
+    client = target.client(login=True) if args.live else None
+    reader = client or target.client(login=False)
 
     review_lines: list[str] = []
     for batch in batches:
-        failures = publish_batch(batch, ledger, client, review_lines)
+        failures = publish_batch(batch, ledger, client, review_lines, reader=reader, similar_db=target.similar_db)
         ledger.save(ledger_dir)  # record progress even if a later batch fails
         if args.live and not failures:
             shutil.rmtree(batch)
@@ -259,13 +287,13 @@ def cmd_publish(args: argparse.Namespace) -> None:
 
     if review_lines and args.review_out:
         if any(line.startswith("- [ ] `Assets/") for line in review_lines):
-            review_lines = [RESOLVE_HELP, ""] + review_lines
+            review_lines = [resolve_help(target), ""] + review_lines
         args.review_out.write_text("\n".join(review_lines) + "\n", encoding="utf-8")
 
 
 def cmd_resolve(args: argparse.Namespace) -> None:
     """Record a human decision about a texture in review."""
-    ledger_dir = REPO_ROOT / "ledger"
+    ledger_dir = _target(args).ledger(REPO_ROOT)
     ledger = L.Ledger.load(ledger_dir)
     texture = args.texture.removeprefix("Icarus/Content/").removeprefix("/Game/")
     record = ledger.textures.get(texture)
@@ -292,8 +320,22 @@ def cmd_resolve(args: argparse.Namespace) -> None:
     ledger.save(ledger_dir)
 
 
-def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None, review: list[str]) -> int:
+def publish_batch(
+    batch: Path,
+    ledger: L.Ledger,
+    client: MediaWikiClient | None,
+    review: list[str],
+    *,
+    reader: MediaWikiClient | None = None,
+    similar_db: float | None = None,
+) -> int:
+    """Carry out one queued batch. ``client`` writes (None = dry run); ``reader`` answers dry-run reads.
+
+    With ``similar_db``, a changed texture whose wiki file already looks the same (see
+    ``looks_unchanged``) is not uploaded; the ledger takes the wiki file as the new image.
+    """
     live = client is not None
+    reader = client or reader or TARGETS["live"].client(login=False)
     failures = 0
 
     def act(label: str, func, *args, **kwargs) -> bool:
@@ -309,14 +351,74 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
             print(f"  FAILED: {exc}")
             return False
 
+    # File names given up for a name clash: a redirect still aimed at one (or at the file it
+    # moved to) no longer says which of the two images an editor meant, so the game data decides.
+    clash_names: set[str] = set()
     plan_path = batch / "plan.json"
     if plan_path.exists():
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         version = plan.get("version")
         changelog = f"[[Changelog:{version}]]" if version else f"build {plan['build']}"
         summary = f"Automated asset update - {changelog} (build {plan['build']})"
+        moves = [
+            (f"File:{L.title_key(m['wiki_file'])}", L.category_for(m["from"]), L.category_for(m["to"]))
+            for m in plan.get("moved", [])
+            if m.get("wiki_file")
+        ]
+        needed = {item["category"] for item in plan.get("new", []) if "png" in item}
+        needed |= {item["category"] for item in plan.get("revived", [])}
+        revived = {item["texture"]: item for item in plan.get("revived", [])}
+        categories = plan_categories(needed, moves, *category_reader(reader)) if moves or needed else None
+        if categories:
+            for line in categories.review:
+                review.append(f"- [ ] {line} (build {plan['build']})")
+                print(f"category for review: {line}")
+            for old, new in categories.renames:
+                act(
+                    f"rename Category:{old} -> Category:{new} (no redirect: the old name is no longer used)",
+                    client and client.move_page,
+                    f"Category:{old}",
+                    f"Category:{new}",
+                    f"Asset folder renamed in the game - {changelog} (build {plan['build']})",
+                    leave_redirect=False,
+                )
+            for category in categories.creates:
+                act(
+                    f"create Category:{category}",
+                    client and client.edit_page,
+                    f"Category:{category}",
+                    CATEGORY_PAGE,
+                    f"New asset folder - {changelog} (build {plan['build']})",
+                    nocreate=False,
+                )
+        # Name clashes: move the existing file to its "<name> (<folder>).png" name first, so the
+        # uploads below (which use the new names) land on it.
+        renaming, blocked, failed = rename_clashing_files(plan, ledger, client, reader, review, changelog)
+        clash_names |= {L.title_key(n) for r in plan.get("renames", []) for n in (r["from"], r["to"])}
+        failures += failed
+        comparable = [
+            {**i, "wiki_file": renaming.get(i["texture"], i["wiki_file"])}  # dry run: the file isn't moved yet
+            for i in plan["uploads"]
+            if "png" in i and i["texture"] not in revived and i["texture"] not in blocked
+        ]
+        same, unchecked = (
+            looks_unchanged(batch, comparable, reader, similar_db) if similar_db and comparable else ({}, set())
+        )
+        if unchecked:
+            failures += len(unchecked)
+            print(f"{len(unchecked)} uploads not compared with the wiki (download failed); left for the next run")
         for item in plan["uploads"]:
-            if "png" not in item:
+            if "png" not in item or item["texture"] in unchecked or item["texture"] in blocked:
+                continue
+            if item["texture"] in same:
+                print(
+                    ("" if live else "[dry run] ")
+                    + f"keep File:{item['wiki_file']}: looks the same as the new image ({same[item['texture']]:.1f} dB)"
+                )
+                if live:
+                    record = ledger.textures[item["texture"]]
+                    record.wiki_file = item["wiki_file"]
+                    record.wiki_pixel_sha256 = item["pixel_sha256"]
                 continue
             if act(
                 f"upload File:{item['wiki_file']}",
@@ -329,13 +431,16 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
                 record = ledger.textures[item["texture"]]
                 record.wiki_file = item["wiki_file"]
                 record.wiki_pixel_sha256 = item["pixel_sha256"]
-        for item in plan.get("new", []):
-            record = ledger.textures.get(item["texture"])
-            if "png" not in item or record is None or not L.is_pending_new(record):
-                continue  # no image this run, or already handled (by an earlier batch or `resolve`)
+        new_items = [
+            item for item in plan.get("new", [])
+            if "png" in item and (r := ledger.textures.get(item["texture"])) is not None and L.is_pending_new(r)
+        ]  # others: no image this run, or already handled (by an earlier batch or `resolve`)
+        # Read-only preview of the live guard (one batched query), so the approver sees what will be held back.
+        existing = set() if live or not new_items else set(file_info(reader, [i["wiki_file"] for i in new_items]))
+        for item in new_items:
+            record = ledger.textures[item["texture"]]
             if not live:
-                # Read-only preview of the live guard, so the approver sees what will be held back.
-                taken = MediaWikiClient(API_URL, user_agent=USER_AGENT).page_exists(f"File:{item['wiki_file']}")
+                taken = item["wiki_file"] in existing
                 note = " (already exists on the wiki: will go to review, not overwritten)" if taken else ""
                 print(f"[dry run] upload (new) File:{item['wiki_file']}{note}")
                 continue
@@ -363,6 +468,32 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
         for item in plan["historical"]:
             title = f"File:{item['wiki_file']}"
             act(f"mark historical {title}", mark, title, version or plan["build"])
+
+        def recategorize(title: str, old: str, new: str) -> None:
+            page = client.fetch_page(title)
+            text = keep_folder_category(page.text, new)
+            if page.exists and text != page.text:
+                client.edit_page(title, text, f"Asset moved in the game - {changelog}", nocreate=True)
+
+        for title, old, new in moves:
+            if L.title_key(old) != L.title_key(new):
+                act(f"recategorize {title}: Category:{old} -> Category:{new}", recategorize, title, old, new)
+
+        def revive(title: str, item: dict) -> None:
+            page = client.fetch_page(title)
+            text = revive_file_page(page.text, item["previous_category"], item["category"])
+            if page.exists and text != page.text:
+                client.edit_page(title, text, f"Asset back in the game - {changelog}", nocreate=True)
+
+        for item in revived.values():
+            title = f"File:{item['wiki_file']}"
+            if act(f"restore {title}: remove the historical notice, category {item['category']}", revive, title, item):
+                review.append(review_line(
+                    item["texture"], item["wiki_file"], plan["build"],
+                    f"back in the game after being removed in {item.get('removed_in') or 'an earlier build'}"
+                    + (f" (was `{item['previous']}`)" if item["previous"] != item["texture"] else "")
+                    + "; uploaded over the historical file and its notice removed. Check it",
+                ))
         for item in plan["review"] + plan.get("name_conflicts", []):
             reason = item.get("reason") or "shares its wiki file name with another synced texture"
             review.append(review_line(item["texture"], item["wiki_file"], plan["build"], reason))
@@ -370,7 +501,6 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
     redirects_path = batch / "redirects.json"
     if redirects_path.exists():
         plan = json.loads(redirects_path.read_text(encoding="utf-8"))
-        reader = client or MediaWikiClient(API_URL, user_agent=USER_AGENT)
         for name, candidates in plan.get("review", {}).items():
             options = ", ".join(f"`File:{c}`" for c in candidates)
             review.append(f"- [ ] redirect `File:{name}`: candidates {options} (set it up by hand)")
@@ -378,10 +508,17 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
                 ledger.redirect_review[name] = candidates
         for item in plan["create"] + plan["retarget"]:
             title = f"File:{item['redirect']}"
+            # What this tool last wrote may have changed since planning (a name-clash rename
+            # re-points redirects), so compare with the ledger, not the plan.
+            if item["redirect"] in ledger.redirects:
+                item = {**item, "previous": ledger.redirects[item["redirect"]]}
             purpose = REDIRECT_PURPOSE.get(item["redirect"].split("_", 1)[0])
             summary = "Automated display-name redirect" + (f" for {purpose}" if purpose else "")
             page = reader.fetch_page(title)
-            decision = redirect_action(page.exists, redirect_target(page.text), item)
+            current = redirect_target(page.text)
+            if current and L.title_key(current) in clash_names:
+                item = {**item, "previous": current}
+            decision = redirect_action(page.exists, current, item)
             if decision == KEEP:
                 print(f"keep {title}: already exists and was set up differently by an editor")
             elif decision == WRITE and not act(
@@ -395,15 +532,176 @@ def publish_batch(batch: Path, ledger: L.Ledger, client: MediaWikiClient | None,
                 continue
             # Remember the game's target even when an editor's choice is kept, so it isn't re-planned.
             ledger.redirects[item["redirect"]] = item["target"]
-            if not client:
-                time.sleep(0.2)  # anonymous dry-run reads: stay polite
     return failures
 
 
-RESOLVE_HELP = (
-    "Resolve a texture with `python -m assetsync resolve <texture> --upload [--as NAME.png] | --adopt | --ignore` "
-    "and commit `ledger/`."
-)
+def rename_clashing_files(
+    plan: dict,
+    ledger: L.Ledger,
+    client: MediaWikiClient | None,
+    reader: MediaWikiClient,
+    review: list[str],
+    changelog: str,
+) -> tuple[dict[str, str], set[str], int]:
+    """Carry out ``plan["renames"]``: move each file to its new name without leaving a redirect,
+    and point every redirect that led to the old name at the new one (user rule, 2026-12-02).
+
+    Pages that link the old name directly would now show a red link; they are listed for
+    review. Returns ({texture: current wiki name} for renames still to happen (dry run),
+    {textures whose rename failed or is blocked: their uploads wait}, number of failed moves).
+    An unfinished rename stays in the ledger (``rename_to``) and is planned again next run.
+    """
+    live = client is not None
+    failed = 0
+    pending: dict[str, str] = {}
+    blocked: set[str] = set()
+    for item in plan.get("renames", []):
+        record = ledger.textures.get(item["texture"])
+        if record is None or record.rename_to != item["to"]:
+            continue  # already done by an earlier batch, or re-planned since
+        old, new = f"File:{item['from']}", f"File:{item['to']}"
+        others = ", ".join(f"`{t}`" for t in item.get("others", []))
+        if reader.page_exists(new):
+            blocked.add(item["texture"])
+            review.append(review_line(item["texture"], item["to"], plan["build"],
+                                      f"can't move `{old}` here for the name clash with {others}: the name is taken"))
+            print(f"rename {old} -> {new}: the new name is taken; left for review")
+            continue
+        redirects = redirects_to(reader, old)
+        via_redirects: set[str] = set()
+        for redirect in redirects:
+            via_redirects |= image_usage(reader, redirect)
+        direct = sorted(image_usage(reader, old) - via_redirects)
+        prefix = "" if live else "[dry run] "
+        folder = L.category_for(item["texture"])
+        print(f"{prefix}rename {old} -> {new} (no redirect; name clash with {others or 'another texture'})")
+        for redirect in redirects:
+            print(f"{prefix}  re-point {redirect} -> {new}")
+        if not live:
+            before = reader.fetch_page(old).text
+            if keep_folder_category(before, folder) != before:
+                dropped = [c for c in folder_categories(before) if L.title_key(c) != L.title_key(folder)]
+                print(f"{prefix}  keep only Category:{folder}"
+                      + (" (drop " + ", ".join(f"Category:{c}" for c in dropped) + ")" if dropped else ""))
+        for page in direct:
+            print(f"  {page} links {old} directly and will show a red link")
+            review.append(f"- [ ] [[{page}]] links `{old}` directly; it is now `{new}` (build {plan['build']})")
+        if not live:
+            pending[item["texture"]] = item["from"]
+            continue
+        try:
+            client.move_page(old, new, f"Asset sync: name clash with {others} - {changelog}", leave_redirect=False)
+        except MediaWikiError as exc:
+            blocked.add(item["texture"])
+            failed += 1
+            print(f"  FAILED: {exc}")
+            continue
+        record.wiki_file, record.rename_to = item["to"], None
+        try:  # the shared file may have been filed under both textures' folders
+            page = client.fetch_page(new)
+            text = keep_folder_category(page.text, folder)
+            if page.exists and text != page.text:
+                client.edit_page(new, text, f"Asset sync: keep only its own folder's category - {changelog}",
+                                 nocreate=True)
+                print(f"  keep only Category:{folder}")
+        except MediaWikiError as exc:
+            print(f"  FAILED to fix the categories of {new}: {exc}")
+            review.append(f"- [ ] `{new}`: keep only `Category:{folder}` (build {plan['build']}): {exc}")
+        repointed = 0
+        for redirect in redirects:
+            try:
+                page = client.fetch_page(redirect)
+                client.edit_page(redirect, retarget_redirect(page.text, item["to"]),
+                                 "Asset sync: file renamed for a name clash", nocreate=True)
+                repointed += 1
+            except MediaWikiError as exc:
+                print(f"  FAILED to re-point {redirect}: {exc}")
+                review.append(f"- [ ] re-point `{redirect}` to `{new}` by hand (build {plan['build']}): {exc}")
+        for name, target in ledger.redirects.items():
+            if L.title_key(target) == L.title_key(item["from"]):
+                ledger.redirects[name] = item["to"]
+        review.append(review_line(
+            item["texture"], item["to"], plan["build"],
+            f"renamed from `{old}` (name clash with {others}); {repointed} of {len(redirects)} redirects re-pointed",
+        ))
+    return pending, blocked, failed
+
+
+def category_reader(reader: MediaWikiClient):
+    """exists(category) and members(category) callables for plan_categories, cached per run."""
+    found: dict[str, bool] = {}
+
+    def exists(category: str) -> bool:
+        title = f"Category:{category}"
+        if title not in found:
+            found[title] = reader.page_exists(title)
+        return found[title]
+
+    def members(category: str) -> set[str]:
+        titles: set[str] = set()
+        params = {"action": "query", "list": "categorymembers", "cmtitle": f"Category:{category}",
+                  "cmlimit": "500", "cmprop": "title", "formatversion": "2"}
+        while True:
+            data = reader.request(params, post=False)
+            titles |= {m["title"] for m in data["query"]["categorymembers"]}
+            if "continue" not in data:
+                return titles
+            params = {**params, **data["continue"]}
+
+    return exists, members
+
+
+def looks_unchanged(
+    batch: Path, uploads: list[dict], reader: MediaWikiClient, threshold: float
+) -> tuple[dict[str, float], set[str]]:
+    """Compare each queued upload with the wiki's current file.
+
+    Returns ({texture: PSNR} for those at or above ``threshold``, {textures that couldn't be
+    compared}). Results are kept in ``<batch>/similarity.json`` (keyed by the wiki file's SHA1
+    and the new image's pixel hash), so a dry run's downloads aren't repeated by the live run.
+    """
+    cache_path = batch / "similarity.json"
+    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    info = file_info(reader, [item["wiki_file"] for item in uploads])
+    same: dict[str, float] = {}
+    unchecked: set[str] = set()
+    downloaded = 0
+    for n, item in enumerate(uploads, 1):
+        current = info.get(item["wiki_file"])
+        if current is None:
+            continue  # nothing on the wiki to compare with: upload
+        key = f"{current['sha1']}:{item['pixel_sha256']}"
+        db = cache.get(item["wiki_file"], {}).get(key)
+        if db is None:
+            try:
+                data = download(reader, current["url"], current["sha1"])
+            except MediaWikiError as exc:
+                print(f"  could not compare File:{item['wiki_file']}: {exc}")
+                unchecked.add(item["texture"])
+                continue
+            db = round(psnr(batch / item["png"], data), 2)
+            cache[item["wiki_file"]] = {key: db}
+            downloaded += 1
+            if downloaded % 250 == 0:
+                _write_json(cache_path, cache)
+                print(f"  compared {n}/{len(uploads)} uploads with the wiki")
+        if db >= threshold:
+            same[item["texture"]] = db
+    if downloaded:
+        _write_json(cache_path, cache)
+    print(
+        f"Similarity check ({threshold:g} dB): {len(same)} of {len(uploads)} changed textures look the same "
+        f"as the wiki's file and are kept; {len(uploads) - len(same) - len(unchecked)} will be uploaded"
+    )
+    return same, unchecked
+
+
+def resolve_help(target: Target) -> str:
+    flag = "" if target.name == "live" else f" --target {target.name}"
+    return (
+        f"Resolve a texture with `python -m assetsync resolve{flag} <texture> --upload [--as NAME.png] | --adopt"
+        f" | --ignore` and commit `{target.ledger_dir}/`."
+    )
 
 
 def review_line(texture: str, wiki_file: str, build: str, reason: str) -> str:
@@ -465,6 +763,9 @@ def render_report(plan: dict) -> str:
         f"| **Uploads** (pixels changed) | {len(plan['uploads'])} |",
         f"| **New textures** (uploaded unless the name is taken on the wiki) | {len(plan.get('new', []))} |",
         f"| Removed from game (mark historical) | {len(plan['historical'])} |",
+        f"| Moved in the game (same wiki file, no action) | {len(plan.get('moved', []))} |",
+        f"| Back after removal (uploaded over the historical file) | {len(plan.get('revived', []))} |",
+        f"| Renamed for a name clash (file moved, redirects re-pointed) | {len(plan.get('renames', []))} |",
         f"| For review (wiki name clash) | {len(plan['review']) + len(plan.get('name_conflicts', []))} |",
         f"| New assets with no image (ignored) | {len(plan.get('not_textures', []))} |",
         f"| Ignored assets re-cooked (not exported) | {plan.get('ignored_recooked', 0)} |",
@@ -479,6 +780,19 @@ def render_report(plan: dict) -> str:
                 f"- `File:{i['wiki_file']}` ({i['texture']})" + (f": {i['reason']}" if i.get("reason") else "")
                 for i in plan[key]
             ] + [""]
+    if plan.get("renames"):
+        lines += ["## Renamed for a name clash (moved without a redirect; redirects re-pointed)", ""]
+        lines += [f"- `File:{r['from']}` -> `File:{r['to']}` ({r['texture']})" for r in plan["renames"]] + [""]
+    if plan.get("revived"):
+        lines += ["## Back after removal (uploaded over the historical file, notice removed)", ""]
+        lines += [
+            f"- `File:{r['wiki_file']}` ({r['texture']}), removed in {r.get('removed_in') or '?'}"
+            + (f", was `{r['previous']}`" if r["previous"] != r["texture"] else "")
+            for r in plan["revived"]
+        ] + [""]
+    if plan.get("moved"):
+        lines += ["## Moved (the wiki file follows the texture)", ""]
+        lines += [f"- `{m['from']}` -> `{m['to']}`" for m in plan["moved"]] + [""]
     if plan.get("not_textures"):
         lines += ["## Ignored: no image exported (materials, widgets, ...)", ""]
         lines += [f"- `{t}`" for t in plan["not_textures"]] + [""]
@@ -489,32 +803,37 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="assetsync", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--target", choices=sorted(TARGETS), default=default_target_name(),
+                        help="Which wiki and ledger to use (default: $ASSETSYNC_TARGET, else live)")
 
-    p = sub.add_parser("scan")
+    p = sub.add_parser("scan", parents=[common])
     p.add_argument("paks", type=Path)
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(func=cmd_scan)
 
-    p = sub.add_parser("processor")
+    p = sub.add_parser("processor", parents=[common])
     p.set_defaults(func=cmd_processor)
 
-    p = sub.add_parser("finalize")
+    p = sub.add_parser("finalize", parents=[common])
     p.add_argument("--partials-dir", type=Path, required=True)
     p.add_argument("--build")
     p.add_argument("--version", help="Changelog version label, e.g. V3.0.26.156677")
+    p.add_argument("--version-file", type=Path,
+                   help="A version.json with the build's exact version (default: $ICARUS_VERSION_FILE)")
     p.set_defaults(func=cmd_finalize)
 
-    p = sub.add_parser("redirects")
+    p = sub.add_parser("redirects", parents=[common])
     p.add_argument("--data-root", type=Path, required=True, help="InGameFiles directory")
     p.add_argument("--build")
     p.set_defaults(func=cmd_redirects)
 
-    p = sub.add_parser("publish")
+    p = sub.add_parser("publish", parents=[common])
     p.add_argument("--live", action="store_true", help="Edit the wiki (default is a dry run)")
     p.add_argument("--review-out", type=Path, help="Write the review checklist here (for a GitHub issue)")
     p.set_defaults(func=cmd_publish)
 
-    p = sub.add_parser("resolve", help="Decide what happens to a texture in review")
+    p = sub.add_parser("resolve", parents=[common], help="Decide what happens to a texture in review")
     p.add_argument("texture", help="e.g. Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Farmer")
     action = p.add_mutually_exclusive_group(required=True)
     action.add_argument("--upload", action="store_true",
