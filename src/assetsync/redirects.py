@@ -76,11 +76,13 @@ def build_redirects(
     prefix: str,
     entries: Iterable[tuple[str, str | None, str | None]],
     synced: set[str] | None = None,
+    names: dict[str, str] | None = None,
 ) -> RedirectSet:
     """Turn (row name, display name, texture) entries into <prefix>_<name>.png redirects.
 
     With ``synced`` (texture paths known to be on the wiki), a target that isn't there goes
-    to review instead of becoming a broken redirect.
+    to review instead of becoming a broken redirect. ``names`` gives a texture's wiki file
+    when it isn't simply "<texture name>.png" (a name clash gave it "<name> (<folder>).png").
     """
     result = RedirectSet()
     targets: dict[str, set[str]] = {}
@@ -91,7 +93,7 @@ def build_redirects(
             result.skipped.append(f"{row_name}: {name}")
             continue
         redirect = f"{prefix}_{name}.png"
-        target = PurePosixPath(texture).name + ".png"
+        target = file_name(texture, names)
         if synced is not None and texture not in synced:
             result.review[redirect] = [target]
             continue
@@ -106,7 +108,11 @@ def build_redirects(
     return result
 
 
-def wanted_redirects(itemable: dict) -> RedirectSet:
+def file_name(texture: str, names: dict[str, str] | None = None) -> str:
+    return (names or {}).get(texture) or PurePosixPath(texture).name + ".png"
+
+
+def wanted_redirects(itemable: dict, names: dict[str, str] | None = None) -> RedirectSet:
     return build_redirects(
         ICON_TYPE,
         (
@@ -115,10 +121,11 @@ def wanted_redirects(itemable: dict) -> RedirectSet:
              icon_texture(row.get("Icon", defaults.get("Icon"))))
             for row, defaults in _rows(itemable)
         ),
+        names=names,
     )
 
 
-def achievement_redirects(accolades: dict, synced: set[str]) -> RedirectSet:
+def achievement_redirects(accolades: dict, synced: set[str], names: dict[str, str] | None = None) -> RedirectSet:
     """ACH_<DisplayName>.png for every accolade that is a Steam achievement (not ribbons or medals)."""
     return build_redirects(
         ACHIEVEMENT_TYPE,
@@ -130,6 +137,7 @@ def achievement_redirects(accolades: dict, synced: set[str]) -> RedirectSet:
             if row.get("SteamAchievementId", defaults.get("SteamAchievementId", "None")) not in ("", "None")
         ),
         synced,
+        names,
     )
 
 
@@ -152,7 +160,7 @@ def _ref(row: dict, key: str) -> str:
     return (row.get(key) or {}).get("RowName") or "None"
 
 
-def creature_redirects(tables: dict[str, dict], synced: set[str]) -> RedirectSet:
+def creature_redirects(tables: dict[str, dict], synced: set[str], names: dict[str, str] | None = None) -> RedirectSet:
     """CRE_<CreatureName>.png for every bestiary entry: its vestige, else the bestiary image.
 
     The vestige is the D_Itemable row called "<CreatureName> Vestige", or else the one
@@ -195,7 +203,7 @@ def creature_redirects(tables: dict[str, dict], synced: set[str]) -> RedirectSet
                 trophies.setdefault(group.lower(), set()).add(texture)
 
     def file(texture: str) -> str:
-        return PurePosixPath(texture).name + ".png"
+        return file_name(texture, names)
 
     entries, review = [], {}
     for row, defaults in _rows(tables["Bestiary/D_BestiaryData"]):
@@ -218,17 +226,19 @@ def creature_redirects(tables: dict[str, dict], synced: set[str]) -> RedirectSet
             elif target is None:
                 review[redirect] = sorted(file(t) for t in vestiges | ({image} if image else set()))
         entries.append((row.get("Name"), name, target))
-    result = build_redirects(CREATURE_TYPE, entries)
+    result = build_redirects(CREATURE_TYPE, entries, names=names)
     result.review.update(review)
     return result
 
 
-def all_redirects(data_root: Path, synced: set[str]) -> RedirectSet:
-    """Every display-name redirect the game data asks for, across all prefixes."""
-    result = wanted_redirects(load_table(data_root, "Traits/D_Itemable"))
-    result.update(achievement_redirects(load_table(data_root, "Accolades/D_Accolades"), synced))
+def all_redirects(data_root: Path, synced: set[str], files: dict[str, str] | None = None) -> RedirectSet:
+    """Every display-name redirect the game data asks for, across all prefixes.
+
+    ``synced``: textures on the wiki. ``files``: {texture: wiki file} (ledger.wiki_names)."""
+    result = wanted_redirects(load_table(data_root, "Traits/D_Itemable"), files)
+    result.update(achievement_redirects(load_table(data_root, "Accolades/D_Accolades"), synced, files))
     tables = {name: load_table(data_root, name) for name in CREATURE_TABLES}
-    result.update(creature_redirects(tables, synced))
+    result.update(creature_redirects(tables, synced, files))
     return result
 
 

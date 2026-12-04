@@ -4,11 +4,14 @@ Minimal MediaWiki API client for wiki.gg automation scripts.
 
 Copied from IcarusWiki/Data scripts/wiki_client.py. Additions: writes carry the bot flag,
 maxlag and format=json (upstream's edit omits it and relies on re-reading the page), a
-maxlag response is retried like a rate limit, and move_page.
+maxlag response is retried like a rate limit, move_page, an optional HTTP Basic Auth
+gate (``http_auth``) for login-protected wikis, and reads (queries, logins) that are paced,
+carry maxlag and back off on rate limits like writes do.
 """
 
 from __future__ import annotations
 
+import base64
 import http.cookiejar
 import json
 import mimetypes
@@ -26,6 +29,9 @@ REQUEST_TIMEOUT_SECONDS = 30
 DEFAULT_MIN_EDIT_INTERVAL_SECONDS = 10.0
 DEFAULT_RATE_LIMIT_RETRY_SECONDS = 30.0
 DEFAULT_MAX_RATE_LIMIT_RETRIES = 3
+# Reads (API queries and file downloads) are paced too: a burst of thousands of downloads
+# got the login-gated test wiki to answer HTTP 429 (2026-12-02).
+DEFAULT_MIN_READ_INTERVAL_SECONDS = 0.5
 MAXLAG_SECONDS = "5"
 
 
@@ -72,6 +78,8 @@ class MediaWikiClient:
         min_edit_interval_seconds: float = DEFAULT_MIN_EDIT_INTERVAL_SECONDS,
         rate_limit_retry_seconds: float = DEFAULT_RATE_LIMIT_RETRY_SECONDS,
         max_rate_limit_retries: int = DEFAULT_MAX_RATE_LIMIT_RETRIES,
+        http_auth: tuple[str, str] | None = None,
+        min_read_interval_seconds: float = DEFAULT_MIN_READ_INTERVAL_SECONDS,
     ) -> None:
         self.api_url = api_url
         self.user_agent = user_agent
@@ -82,6 +90,13 @@ class MediaWikiClient:
         self.rate_limit_retry_seconds = max(1.0, float(rate_limit_retry_seconds))
         self.max_rate_limit_retries = max(0, int(max_rate_limit_retries))
         self._last_edit_request_finished_at: float | None = None
+        self.min_read_interval_seconds = max(0.0, float(min_read_interval_seconds))
+        self._last_read_at: float | None = None
+        self._authorization = (
+            "Basic " + base64.b64encode(f"{http_auth[0]}:{http_auth[1]}".encode("utf-8")).decode("ascii")
+            if http_auth
+            else None
+        )
         cookie_jar = http.cookiejar.CookieJar()
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(cookie_jar)
@@ -111,6 +126,22 @@ class MediaWikiClient:
         if remaining > 0:
             time.sleep(remaining)
 
+    def wait_for_read_slot(self) -> None:
+        """Pace reads (API GETs, logins, file downloads) at min_read_interval_seconds."""
+        if self._last_read_at is not None:
+            remaining = self.min_read_interval_seconds - (time.monotonic() - self._last_read_at)
+            if remaining > 0:
+                time.sleep(remaining)
+        self._last_read_at = time.monotonic()
+
+    def backoff(self, exc: "MediaWikiRateLimitError", attempt: int) -> None:
+        """Sleep before retrying a rate-limited read; re-raises once retries are used up."""
+        if attempt > self.max_rate_limit_retries:
+            raise exc
+        delay = exc.retry_after_seconds or self.rate_limit_retry_seconds * attempt
+        print(f"  rate limited; retrying in {delay:.0f}s")
+        time.sleep(delay)
+
     def _record_write_attempt(self) -> None:
         self._last_edit_request_finished_at = time.monotonic()
 
@@ -125,6 +156,8 @@ class MediaWikiClient:
         return self.rate_limit_retry_seconds * attempt_number
 
     def _request_json(self, request: urllib.request.Request) -> dict[str, Any]:
+        if self._authorization:
+            request.add_header("Authorization", self._authorization)
         try:
             with self.opener.open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
                 raw_body = response.read().decode("utf-8")
@@ -175,6 +208,7 @@ class MediaWikiClient:
         }
         payload = dict(params)
         payload["format"] = "json"
+        payload.setdefault("maxlag", MAXLAG_SECONDS)
 
         if post:
             request = urllib.request.Request(
@@ -191,7 +225,15 @@ class MediaWikiClient:
                 method="GET",
             )
 
-        return self._request_json(request)
+        # Reads and logins back off on HTTP 429 too (writes have their own loop below):
+        # the login-gated test wiki rate-limits reads after a few thousand file downloads.
+        for attempt in range(1, self.max_rate_limit_retries + 2):
+            self.wait_for_read_slot()
+            try:
+                return self._request_json(request)
+            except MediaWikiRateLimitError as exc:
+                self.backoff(exc, attempt)
+        raise MediaWikiError("request failed unexpectedly.")
 
     def _perform_write_request(
         self,

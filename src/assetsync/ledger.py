@@ -3,12 +3,15 @@
 ``pixel_sha256`` describes the game; ``wiki_pixel_sha256`` describes the file last
 uploaded. A synced texture whose two hashes differ needs an upload, so a failed publish
 is simply retried on the next run.
+
+On a target with a similarity threshold (targets.py), ``wiki_pixel_sha256`` is also set
+to the game's hash when the wiki's file was judged to look the same and was kept.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 SYNCED = "synced"      # on the wiki under its texture name; kept up to date
@@ -30,6 +33,8 @@ class TextureRecord:
     last_changed: str = ""
     removed_in: str | None = None
     review_reason: str | None = None  # why a human has to decide; None = upload automatically
+    # The wiki file is about to be moved here (name clash); publish moves it and clears this.
+    rename_to: str | None = None
 
 
 @dataclass
@@ -62,8 +67,9 @@ class Ledger:
 
         def record(r: TextureRecord) -> dict:
             data = asdict(r)
-            if data["review_reason"] is None:
-                del data["review_reason"]  # keep the 7,800-row file free of an always-empty field
+            for optional in ("review_reason", "rename_to"):
+                if data[optional] is None:
+                    del data[optional]  # keep the 7,800-row file free of always-empty fields
             return data
 
         write("textures.json", {k: record(v) for k, v in self.textures.items()})
@@ -88,7 +94,23 @@ def title_key(name: str) -> str:
 
 
 def target_name(texture: str, record: TextureRecord) -> str:
-    return record.wiki_file or wiki_file_name(texture)
+    """The wiki file this texture is (or is about to be) synced to."""
+    return record.rename_to or record.wiki_file or wiki_file_name(texture)
+
+
+def wiki_names(ledger: Ledger) -> dict[str, str]:
+    """{texture: wiki file name} for every texture in the game that is (or is about to be) on the
+    wiki, so display-name redirects point at the right "<name> (<folder>).png" file."""
+    return {t: target_name(t, r) for t, r in ledger.textures.items() if r.status in (SYNCED, REVIEW)}
+
+
+def disambiguated_name(texture: str, depth: int = 1) -> str:
+    """The wiki file name for a texture that shares its name with another: the texture name and
+    its folder, e.g. "T_Icon_Map_NPC_Fisher (MapIcons).png". "/" can't be used in file names,
+    so deeper folders (``depth`` > 1, needed only when parents match too) are joined by "-"."""
+    path = PurePosixPath(texture)
+    folders = path.parent.parts[-depth:]
+    return f"{path.name} ({'-'.join(folders)}).png"
 
 
 def is_pending_new(record: TextureRecord) -> bool:
@@ -143,6 +165,124 @@ def diff(ledger: Ledger, scanned: dict[str, str]) -> Changes:
     return changes
 
 
+def _carry_over_moves(ledger: Ledger, changes: Changes) -> dict[str, str]:
+    """A synced texture that left the game while a new one with the same wiki file name arrived
+    has moved (e.g. the folder Hud became HUD). The new path takes over the record, so
+    the wiki file stays current instead of being marked historical. Returns {old: new}."""
+    gone: dict[str, str] = {}
+    for texture in changes.removed:
+        record = ledger.textures[texture]
+        if record.status == SYNCED and record.wiki_file:
+            gone.setdefault(title_key(record.wiki_file), texture)
+    moved = {}
+    for texture in changes.added:
+        record = ledger.textures[texture]
+        old = gone.pop(title_key(target_name(texture, record)), None)
+        if old is None or record.status != REVIEW:
+            continue
+        previous = ledger.textures.pop(old)
+        record.status, record.review_reason = SYNCED, None
+        record.wiki_file, record.wiki_pixel_sha256 = previous.wiki_file, previous.wiki_pixel_sha256
+        record.first_seen = previous.first_seen
+        if record.pixel_sha256 == previous.pixel_sha256:
+            record.last_changed = previous.last_changed
+        moved[old] = texture
+    return moved
+
+
+EXISTS_REASON = "already exists on the wiki"  # cli.BLOCKING_WARNINGS["exists"]
+
+
+def _removed_files(ledger: Ledger) -> dict[str, tuple[str, TextureRecord]]:
+    """{wiki title key: (texture, copy of its record)} for removed textures that own a wiki file.
+    Taken before a scan is applied, since a texture back at its old path gets a fresh record."""
+    return {
+        title_key(r.wiki_file): (t, replace(r))
+        for t, r in sorted(ledger.textures.items())
+        if r.status == REMOVED and r.wiki_file
+    }
+
+
+def _revive_historical(ledger: Ledger, removed: dict[str, tuple[str, TextureRecord]]) -> list[dict]:
+    """A texture waiting for a wiki file name that belongs to a *removed* texture takes that file
+    over: the image came back (same path) or a new texture reuses the name. User rule
+    (2026-12-02): upload it without review and drop the historical notice; MediaWiki's page
+    history records both the removal and the return. Returns one entry per revived texture."""
+    synced = {title_key(target_name(t, r)) for t, r in ledger.textures.items() if r.status == SYNCED}
+    revived = []
+    for texture, record in sorted(ledger.textures.items()):
+        waiting = is_pending_new(record) or (
+            record.status == REVIEW and EXISTS_REASON in (record.review_reason or "")
+        )
+        name = title_key(target_name(texture, record))
+        if not waiting or name not in removed or name in synced or not record.pixel_sha256:
+            continue
+        old, previous = removed[name]
+        entry = {"texture": texture, "previous": old, "wiki_file": previous.wiki_file,
+                 "removed_in": previous.removed_in}
+        record.status, record.review_reason = SYNCED, None
+        record.wiki_file = previous.wiki_file
+        record.wiki_pixel_sha256 = None  # always uploaded, even if it looks the same
+        if old != texture and ledger.textures[old].status == REMOVED:
+            ledger.textures[old].wiki_file = None  # the file now belongs to the texture that is back
+        synced.add(name)
+        revived.append(entry)
+    return revived
+
+
+def _disambiguate(ledger: Ledger) -> list[dict]:
+    """Give every texture that shares its name with another active texture its own wiki file,
+    "<name> (<folder>).png" (user rule, 2026-12-02). A file already on the wiki under the shared
+    name is moved (returned as {texture, from, to, others} for publish); textures not on the
+    wiki yet just take their new name. Textures that already have a name of their own (from an
+    earlier clash or `resolve --as`) keep it, even when the clash goes away."""
+    groups: dict[str, list[str]] = {}
+    for texture, record in sorted(ledger.textures.items()):
+        if record.status in (SYNCED, REVIEW):
+            groups.setdefault(title_key(wiki_file_name(texture)), []).append(texture)
+    renames = []
+    for base, members in sorted(groups.items()):
+        if len(members) < 2:
+            continue
+        depth_limit = max(len(PurePosixPath(t).parent.parts) for t in members)
+        names = None
+        for depth in range(1, depth_limit + 1):
+            candidate = {t: disambiguated_name(t, depth) for t in members}
+            if len({title_key(n) for n in candidate.values()}) == len(members):
+                names = candidate
+                break
+        if names is None:
+            continue  # can't be told apart: the name-clash review below handles it
+        moving: set[str] = set()  # each existing file is moved once; another claimant uploads afresh
+        # A record whose image is what the wiki shows has the best claim to the existing file.
+        out_of_sync = lambda t: ledger.textures[t].pixel_sha256 != ledger.textures[t].wiki_pixel_sha256
+        for texture in sorted(members, key=out_of_sync):
+            record = ledger.textures[texture]
+            if title_key(target_name(texture, record)) != base:
+                continue  # already has a name of its own
+            others = [t for t in members if t != texture]
+            if record.status == SYNCED and record.wiki_file and title_key(record.wiki_file) not in moving:
+                moving.add(title_key(record.wiki_file))
+                record.rename_to = names[texture]
+                renames.append({"texture": texture, "from": record.wiki_file, "to": names[texture], "others": others})
+            else:
+                record.wiki_file = names[texture]
+                if record.status == SYNCED:
+                    record.wiki_pixel_sha256 = None  # nothing under the new name yet: upload it
+                if record.review_reason and (
+                    record.review_reason.startswith("name clash") or EXISTS_REASON in record.review_reason
+                ):
+                    record.review_reason = None  # those were about the shared name
+    # Moves planned earlier that haven't happened yet (failed, or blocked by a taken name).
+    planned = {r["texture"] for r in renames}
+    for texture, record in sorted(ledger.textures.items()):
+        if record.status == SYNCED and record.rename_to and record.wiki_file and texture not in planned:
+            members = groups.get(title_key(wiki_file_name(texture)), [])
+            renames.append({"texture": texture, "from": record.wiki_file, "to": record.rename_to,
+                            "others": [t for t in members if t != texture]})
+    return renames
+
+
 def plan_update(
     ledger: Ledger,
     scanned: dict[str, str],
@@ -164,6 +304,7 @@ def plan_update(
     ``review`` instead.
     """
     hash_only, historical, ignored_new = [], [], []
+    removed_files = _removed_files(ledger)
     for texture in changes.ignored:
         ledger.textures[texture].pak_sha1 = scanned[texture]
     for texture in changes.changed:
@@ -191,7 +332,10 @@ def plan_update(
         )
         if not_texture:
             ignored_new.append(texture)
+    moved = _carry_over_moves(ledger, changes)
     for texture in changes.removed:
+        if texture in moved:
+            continue
         record = ledger.textures[texture]
         record.status = REMOVED
         record.removed_in = version or build
@@ -202,6 +346,9 @@ def plan_update(
     for texture, record in ledger.textures.items():
         if is_pending_new(record) and pixels.get(texture):
             record.pixel_sha256 = pixels[texture]
+
+    revived = _revive_historical(ledger, removed_files)
+    renames = _disambiguate(ledger)
 
     # Who holds, or is about to take, each wiki file name.
     claims: dict[str, list[str]] = {}
@@ -248,6 +395,13 @@ def plan_update(
         "uploads": [entry(t) for t in uploads],
         "new": [entry(t) for t in new],
         "historical": [entry(t) for t in historical],
+        "renames": renames,
+        "revived": [{**entry, "category": category_for(entry["texture"]),
+                     "previous_category": category_for(entry["previous"]),
+                     "pixel_sha256": ledger.textures[entry["texture"]].pixel_sha256} for entry in revived],
+        "moved": [
+            {"from": old, "to": new, "wiki_file": ledger.textures[new].wiki_file} for old, new in sorted(moved.items())
+        ],
         "review": [entry(t) for t in review],
         "name_conflicts": [entry(t) for t in name_conflicts],
         "hash_only": hash_only,

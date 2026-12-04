@@ -407,33 +407,66 @@ def test_unpublished_synced_upload_is_exported_again():
     assert L.pending_export(ledger) == [GUN]
 
 
-def test_new_texture_clashing_with_a_synced_name_goes_to_review():
+def test_new_texture_clashing_with_a_synced_name_renames_both():
     ledger = L.Ledger(textures={FARMER: synced("p1", "x1")})
     ledger.textures[FARMER].wiki_file = "T_Icon_Map_NPC_Farmer.png"
     scanned = {FARMER: "p1", FARMER_TWIN: "q1"}
     plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {FARMER_TWIN: "y1"}, build="200", version=None)
-    assert plan["new"] == [] and [r["texture"] for r in plan["review"]] == [FARMER_TWIN]
-    assert FARMER in ledger.textures[FARMER_TWIN].review_reason
-    # Reported once: the next run leaves it parked.
+    assert plan["review"] == []
+    assert plan["renames"] == [{"texture": FARMER, "from": "T_Icon_Map_NPC_Farmer.png",
+                                "to": "T_Icon_Map_NPC_Farmer (Icons).png", "others": [FARMER_TWIN]}]
+    assert [n["wiki_file"] for n in plan["new"]] == ["T_Icon_Map_NPC_Farmer (MapIcons).png"]
+    assert ledger.textures[FARMER].wiki_file == "T_Icon_Map_NPC_Farmer.png"  # until publish moves it
+    # The names stick: the next run plans nothing new for them.
+    ledger.textures[FARMER].wiki_file, ledger.textures[FARMER].rename_to = "T_Icon_Map_NPC_Farmer (Icons).png", None
     again = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {}, build="201", version=None)
-    assert again["review"] == [] and again["new"] == []
+    assert again["renames"] == [] and again["review"] == []
 
 
-def test_two_new_textures_with_one_name_both_go_to_review():
+def test_disambiguated_names_stay_when_the_clash_goes_away():
+    ledger = L.Ledger(textures={FARMER: synced("p1", "x1")})
+    ledger.textures[FARMER].wiki_file = "T_Icon_Map_NPC_Farmer (Icons).png"
+    plan = L.plan_update(ledger, {FARMER: "p1"}, L.diff(ledger, {FARMER: "p1"}), {}, build="300", version=None)
+    assert plan["renames"] == [] and ledger.textures[FARMER].wiki_file == "T_Icon_Map_NPC_Farmer (Icons).png"
+
+
+def test_removed_texture_does_not_cause_a_rename():
+    ledger = L.Ledger(textures={FARMER: synced("p1", "x1"), FARMER_TWIN: synced("q1", "y1")})
+    ledger.textures[FARMER].wiki_file = "T_Icon_Map_NPC_Farmer.png"
+    ledger.textures[FARMER_TWIN].status = L.REMOVED
+    plan = L.plan_update(ledger, {FARMER: "p1"}, L.diff(ledger, {FARMER: "p1"}), {}, build="300", version=None)
+    assert plan["renames"] == []
+
+
+def test_disambiguated_name_widens_when_parents_match():
+    a, b = "Assets/2DArt/UI/A/Icons/T_X", "Assets/2DArt/UI/B/Icons/T_X"
+    assert L.disambiguated_name(a) == "T_X (Icons).png"
+    ledger = L.Ledger()
+    plan = L.plan_update(ledger, {a: "p", b: "q"}, L.diff(ledger, {a: "p", b: "q"}), {a: "1", b: "2"},
+                         build="1", version=None)
+    assert sorted(n["wiki_file"] for n in plan["new"]) == ["T_X (A-Icons).png", "T_X (B-Icons).png"]
+
+
+def test_two_new_textures_with_one_name_get_folder_names():
     ledger = L.Ledger()
     scanned = {FARMER: "p1", FARMER_TWIN: "q1"}
     plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {FARMER: "a", FARMER_TWIN: "b"},
                          build="200", version=None)
-    assert plan["new"] == [] and sorted(r["texture"] for r in plan["review"]) == [FARMER_TWIN, FARMER]
+    assert plan["review"] == [] and plan["renames"] == []
+    assert sorted(n["wiki_file"] for n in plan["new"]) == [
+        "T_Icon_Map_NPC_Farmer (Icons).png", "T_Icon_Map_NPC_Farmer (MapIcons).png"]
 
 
-def test_synced_textures_sharing_a_file_are_never_uploaded():
+def test_synced_textures_sharing_a_file_are_split_up():
     ledger = L.Ledger(textures={FARMER: synced("p1", "x2", wiki="x1"), FARMER_TWIN: synced("q1", "y1")})
     for record in ledger.textures.values():
         record.wiki_file = "T_Icon_Map_NPC_Farmer.png"
     scanned = {FARMER: "p1", FARMER_TWIN: "q1"}
     plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {}, build="200", version=None)
-    assert plan["uploads"] == [] and [c["texture"] for c in plan["name_conflicts"]] == [FARMER]
+    # One of them takes the existing file to its new name; the other uploads under its own.
+    assert [r["texture"] for r in plan["renames"]] == [FARMER_TWIN]  # its image is the one on the wiki
+    assert [u["wiki_file"] for u in plan["uploads"]] == ["T_Icon_Map_NPC_Farmer (Icons).png"]
+    assert plan["name_conflicts"] == []
 
 
 def test_ledger_without_review_reason_loads_and_saves_compactly(tmp_path):
@@ -457,6 +490,9 @@ class FakeWiki:
     def upload_file(self, name, data, *, ignore_warnings, comment, text):
         self.calls.append((name, ignore_warnings))
         return self.responses.pop(0)
+
+    def page_exists(self, title):
+        return True  # the category tree is already there
 
 
 def new_batch(tmp_path, ledger):
@@ -544,3 +580,575 @@ def test_resolve(tmp_path, monkeypatch):
 
     cli.main(["resolve", FARMER_TWIN, "--adopt", "--as", "T_Icon_Map_NPC_Farmer_MapIcons.png"])
     assert L.Ledger.load(tmp_path / "ledger").textures[FARMER_TWIN].wiki_pixel_sha256 == "y1"
+
+# --- targets (one wiki + ledger + queue each) ------------------------------------------------
+
+
+def test_finalize_for_test_target_uses_its_own_ledger_and_queue(tmp_path, monkeypatch):
+    import json
+
+    from assetsync import cli
+
+    monkeypatch.delenv("ASSETSYNC_TARGET", raising=False)
+    live_ledger = L.Ledger(textures={GUN: synced("p1", "x1")})
+    live_ledger.save(tmp_path / "ledger")
+    before = (tmp_path / "ledger" / "textures.json").read_text(encoding="utf-8")
+    partials = tmp_path / "partials"
+    (partials / "export" / "Icarus" / "Content" / GUN).parent.mkdir(parents=True)
+    (partials / "export" / "Icarus" / "Content" / f"{GUN}.png").write_bytes(b"png")
+    (partials / "scan.json").write_text(json.dumps({GUN: "p2"}))
+    (partials / "pixels.json").write_text(json.dumps({GUN: "x2"}))
+
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    cli.main(["finalize", "--target", "test", "--partials-dir", str(partials), "--build", "300", "--version", "V9"])
+
+    # An empty test ledger sees the texture as new; the live ledger and queue are untouched.
+    plan = json.loads((tmp_path / "queue-test" / "300" / "plan.json").read_text(encoding="utf-8"))
+    assert [i["texture"] for i in plan["new"]] == [GUN]
+    assert GUN in L.Ledger.load(tmp_path / "ledger-test").textures
+    assert (tmp_path / "ledger" / "textures.json").read_text(encoding="utf-8") == before
+    assert not (tmp_path / "queue").exists()
+
+
+def test_target_defaults_to_live_and_follows_the_environment(monkeypatch):
+    from assetsync import targets
+
+    monkeypatch.delenv("ASSETSYNC_TARGET", raising=False)
+    assert targets.default_target_name() == "live"
+    monkeypatch.setenv("ASSETSYNC_TARGET", "test")
+    assert targets.default_target_name() == "test"
+    live, test = targets.TARGETS["live"], targets.TARGETS["test"]
+    assert (live.ledger_dir, live.queue_dir, live.http_auth()) == ("ledger", "queue", None)
+    assert (test.ledger_dir, test.queue_dir) == ("ledger-test", "queue-test")
+
+
+def test_test_target_needs_http_auth(monkeypatch):
+    import pytest
+
+    from assetsync.targets import TARGETS
+    from assetsync.wiki import MediaWikiError
+
+    monkeypatch.setenv("ICARUS_TEST_WIKI_URL", "https://test.example")
+    monkeypatch.delenv("ICARUS_TEST_HTTP_USERNAME", raising=False)
+    monkeypatch.delenv("ICARUS_TEST_HTTP_PASSWORD", raising=False)
+    with pytest.raises(MediaWikiError, match="ICARUS_TEST_HTTP_USERNAME"):
+        TARGETS["test"].client(login=False)
+    monkeypatch.setenv("ICARUS_TEST_HTTP_USERNAME", "gate")
+    monkeypatch.setenv("ICARUS_TEST_HTTP_PASSWORD", "secret")
+    assert TARGETS["test"].http_auth() == ("gate", "secret")
+
+
+def test_http_auth_is_sent_on_every_request():
+    import base64
+    import io
+    from types import MappingProxyType
+
+    from assetsync.wiki import MediaWikiClient
+
+    sent = []
+
+    class Response(io.BytesIO):
+        headers = MappingProxyType({"Content-Type": "application/json"})
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    class Opener:
+        def open(self, request, timeout):
+            sent.append(request.get_header("Authorization"))
+            return Response(b'{"query": {}}')
+
+    client = MediaWikiClient("https://example.test/api.php", user_agent="t", http_auth=("gate", "secret"))
+    client.opener = Opener()
+    client.request({"action": "query"}, post=False)
+    client.request({"action": "query"}, post=True)
+    expected = "Basic " + base64.b64encode(b"gate:secret").decode()
+    assert sent == [expected, expected]
+
+    anonymous = MediaWikiClient("https://example.test/api.php", user_agent="t")
+    anonymous.opener = Opener()
+    anonymous.request({"action": "query"}, post=False)
+    assert sent[-1] is None
+
+
+# --- similarity check (targets with similar_db) ------------------------------------------
+
+def test_psnr_identical_noisy_and_different():
+    from assetsync.pixels import IDENTICAL_DB, psnr
+
+    base = png([(100, 100, 100, 255)] * 64, size=(8, 8))
+    noisy = png([(101, 100, 99, 255)] * 63 + [(104, 100, 100, 255)], size=(8, 8))
+    redrawn = png([(200, 30, 30, 255)] * 64, size=(8, 8))
+    assert psnr(base, base) == IDENTICAL_DB
+    assert psnr(base, noisy) > 40 > psnr(base, redrawn)
+    assert psnr(base, png([(100, 100, 100, 255)] * 2)) == 0.0  # size changed
+
+
+def similarity_batch(tmp_path, items):
+    import json
+
+    batch = tmp_path / "queue" / "300"
+    (batch / "png").mkdir(parents=True)
+    uploads = []
+    for texture, data in items:
+        name = texture.rsplit("/", 1)[1] + ".png"
+        (batch / "png" / name).write_bytes(data)
+        uploads.append({"texture": texture, "wiki_file": name, "category": "c", "pixel_sha256": "new-" + name,
+                        "png": f"png/{name}"})
+    plan = {"build": "300", "version": None, "uploads": uploads, "new": [], "historical": [], "review": []}
+    (batch / "plan.json").write_text(json.dumps(plan))
+    return batch
+
+
+class UploadRecorder:
+    def __init__(self):
+        self.uploaded = []
+
+    def upload_file(self, name, data, **kwargs):
+        self.uploaded.append(name)
+        return {"result": "Success"}
+
+
+def test_publish_keeps_wiki_files_that_look_the_same(tmp_path, monkeypatch):
+    from assetsync import cli
+
+    old = png([(100, 100, 100, 255)] * 64, size=(8, 8))
+    noisy = png([(101, 100, 99, 255)] * 64, size=(8, 8))
+    redrawn = png([(200, 30, 30, 255)] * 64, size=(8, 8))
+    ledger = L.Ledger(textures={GUN: synced("p2", "new-ITEM_Pistol_Handgun.png", wiki="x1"),
+                                FARMER: synced("q2", "new-T_Icon_Map_NPC_Farmer.png", wiki="y1")})
+    batch = similarity_batch(tmp_path, [(GUN, noisy), (FARMER, redrawn)])
+    downloads = []
+    monkeypatch.setattr(cli, "file_info", lambda client, names: {n: {"url": n, "sha1": "s-" + n} for n in names})
+    monkeypatch.setattr(cli, "download", lambda client, url, sha1: downloads.append(url) or old)
+
+    # Dry run: nothing changes in the ledger, but the comparison is cached in the batch.
+    assert cli.publish_batch(batch, ledger, None, [], reader=object(), similar_db=40.0) == 0
+    assert ledger.textures[GUN].wiki_pixel_sha256 == "x1" and len(downloads) == 2
+
+    wiki = UploadRecorder()
+    assert cli.publish_batch(batch, ledger, wiki, [], similar_db=40.0) == 0
+    assert len(downloads) == 2  # reused from similarity.json
+    assert wiki.uploaded == ["T_Icon_Map_NPC_Farmer.png"]
+    assert ledger.textures[GUN].wiki_pixel_sha256 == "new-ITEM_Pistol_Handgun.png"  # kept, not retried
+    assert L.pending_export(ledger) == []
+
+
+def test_publish_without_threshold_uploads_every_change(tmp_path, monkeypatch):
+    from assetsync import cli
+
+    noisy = png([(101, 100, 99, 255)] * 64, size=(8, 8))
+    ledger = L.Ledger(textures={GUN: synced("p2", "x2", wiki="x1")})
+    monkeypatch.setattr(cli, "file_info", lambda *a: (_ for _ in ()).throw(AssertionError("no wiki reads")))
+    wiki = UploadRecorder()
+    cli.publish_batch(similarity_batch(tmp_path, [(GUN, noisy)]), ledger, wiki, [])
+    assert wiki.uploaded == ["ITEM_Pistol_Handgun.png"]
+
+
+def test_moved_texture_keeps_its_wiki_file_and_is_not_marked_historical():
+    old, new = "Assets/2DArt/UI/Hud/T_Example_A", "Assets/2DArt/UI/HUD/T_Example_A"
+    ledger = L.Ledger(textures={old: synced("p1", "x1")})
+    ledger.textures[old].wiki_file = "T_Example_A.png"
+    ledger.textures[old].first_seen = "100"
+    scanned = {new: "p2"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {new: "x2"}, build="200", version="V2")
+    assert plan["historical"] == [] and plan["new"] == [] and plan["review"] == []
+    assert plan["moved"] == [{"from": old, "to": new, "wiki_file": "T_Example_A.png"}]
+    assert old not in ledger.textures
+    record = ledger.textures[new]
+    assert (record.status, record.wiki_file, record.first_seen) == (L.SYNCED, "T_Example_A.png", "100")
+    assert [u["texture"] for u in plan["uploads"]] == [new]  # pixels changed on the way
+
+
+def test_removed_texture_without_a_successor_is_still_historical():
+    ledger = L.Ledger(textures={GUN: synced("p1", "x1")})
+    ledger.textures[GUN].wiki_file = "ITEM_Pistol_Handgun.png"
+    other = "Assets/2DArt/UI/Other/T_Something_Else"
+    scanned = {other: "q1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {other: "y1"}, build="200", version="V2")
+    assert [h["texture"] for h in plan["historical"]] == [GUN] and plan["moved"] == []
+
+
+def test_reads_are_paced_and_retried_after_a_rate_limit(monkeypatch):
+    from assetsync import wiki
+
+    client = wiki.MediaWikiClient("https://example.invalid/api.php", user_agent="t",
+                                  min_read_interval_seconds=0.5, rate_limit_retry_seconds=1)
+    sleeps, sent = [], []
+    monkeypatch.setattr(wiki.time, "sleep", sleeps.append)
+    answers = [wiki.MediaWikiRateLimitError("429", retry_after_seconds=7), {"ok": 1}]
+
+    def fake(request):
+        sent.append(request.full_url)
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(client, "_request_json", fake)
+    assert client.request({"action": "query"}, post=False) == {"ok": 1}
+    assert 7 in sleeps  # honoured Retry-After
+    assert all("maxlag=5" in url for url in sent) and len(sent) == 2
+
+
+def test_game_version_from_version_json(tmp_path):
+    import json
+
+    from assetsync.cli import game_version
+
+    f = tmp_path / "version.json"
+    f.write_text(json.dumps({"Name": "Icarus", "Version": {"Major": 3, "Minor": 0, "Patch": 26,
+                                                           "Changelist": 156677, "BuildType": "Shipping"}}))
+    assert game_version(f) == "V3.0.26.156677"
+
+
+# --- categories --------------------------------------------------------------------------
+
+UI = "Assets/2DArt/UI"
+
+
+def test_folder_renames_include_parent_folders():
+    from assetsync.categories import folder_renames
+
+    renames, problems = folder_renames([(f"{UI}/Hud/Sub", f"{UI}/HUD/Sub"), (f"{UI}/Hud", f"{UI}/HUD")])
+    assert renames == {f"{UI}/Hud": f"{UI}/HUD", f"{UI}/Hud/Sub": f"{UI}/HUD/Sub"} and problems == []
+    renames, problems = folder_renames([(f"{UI}/Old", f"{UI}/A"), (f"{UI}/Old", f"{UI}/B")])
+    assert renames == {} and "moved to" in problems[0]
+
+
+def test_category_rename_moves_the_page_when_everything_moves():
+    from assetsync.categories import plan_categories
+
+    wiki = {f"{UI}/Hud": {"File:T Example A.png", "File:T Example B.png"}, UI: set(), "Assets/2DArt": set()}
+    moves = [("File:T Example A.png", f"{UI}/Hud", f"{UI}/HUD"),
+             ("File:T Example B.png", f"{UI}/Hud", f"{UI}/HUD")]
+    plan = plan_categories(set(), moves, lambda c: c in wiki, lambda c: wiki[c])
+    assert plan.renames == [(f"{UI}/Hud", f"{UI}/HUD")] and plan.creates == [] and plan.review == []
+
+
+def test_category_rename_waits_when_other_pages_remain():
+    from assetsync.categories import plan_categories
+
+    wiki = {f"{UI}/Hud": {"File:T Example A.png", "File:Hand upload.png"}, UI: set(), "Assets/2DArt": set()}
+    moves = [("File:T Example A.png", f"{UI}/Hud", f"{UI}/HUD")]
+    plan = plan_categories(set(), moves, lambda c: c in wiki, lambda c: wiki[c])
+    assert plan.renames == [] and plan.creates == [f"{UI}/HUD"]
+    assert "File:Hand upload.png" in plan.review[0]
+
+
+def test_new_folder_creates_missing_categories_parents_first():
+    from assetsync.categories import CATEGORY_PAGE, plan_categories
+
+    existing = {"Assets/2DArt", UI}
+    plan = plan_categories({f"{UI}/New/Deep"}, [], lambda c: c in existing, lambda c: set())
+    assert plan.creates == [f"{UI}/New", f"{UI}/New/Deep"]
+    assert CATEGORY_PAGE == "[[Category:{{BASEPAGENAME}}|{{SUBPAGENAME}}]]"
+
+
+def test_category_links_are_case_sensitive_after_the_first_letter():
+    from assetsync.filepage import has_category, keep_folder_category
+
+    text = "== Licensing ==\n{{License|game}}\n\n[[Category:Assets/2DArt/UI/Hud|Example]]"
+    assert has_category(text, f"{UI}/Hud") and not has_category(text, f"{UI}/HUD")
+    assert has_category("[[category:assets/2DArt/UI/Hud]]", f"{UI}/Hud")
+    assert keep_folder_category(text, f"{UI}/HUD").endswith("[[Category:Assets/2DArt/UI/HUD|Example]]")
+
+
+# --- historical files whose image is back ------------------------------------------------
+
+OLD_PATH = "Assets/2DArt/UI/Items/Item_Icons/Ores/T_ITEM_Example_Ore"
+NEW_PATH = "Assets/2DArt/UI/Items/Item_Icons/Minerals/T_ITEM_Example_Ore"
+
+
+def removed_record(texture_file="T_ITEM_Example_Ore.png"):
+    record = synced("p0", "old", wiki="old")
+    record.status, record.removed_in, record.wiki_file = L.REMOVED, "V3.0.35.159586", texture_file
+    return record
+
+
+def test_new_texture_takes_over_a_historical_file_with_its_name():
+    ledger = L.Ledger(textures={OLD_PATH: removed_record()})
+    scanned = {NEW_PATH: "p1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {NEW_PATH: "new"}, build="300", version="V4")
+    assert plan["new"] == [] and plan["review"] == []
+    assert [u["texture"] for u in plan["uploads"]] == [NEW_PATH]
+    assert plan["revived"][0]["previous"] == OLD_PATH and plan["revived"][0]["removed_in"] == "V3.0.35.159586"
+    assert plan["revived"][0]["previous_category"].endswith("/Ores")
+    record = ledger.textures[NEW_PATH]
+    assert (record.status, record.wiki_file) == (L.SYNCED, "T_ITEM_Example_Ore.png")
+    assert ledger.textures[OLD_PATH].wiki_file is None and ledger.textures[OLD_PATH].status == L.REMOVED
+
+
+def test_texture_back_at_the_same_path_is_uploaded_even_with_the_same_pixels():
+    ledger = L.Ledger(textures={OLD_PATH: removed_record()})
+    scanned = {OLD_PATH: "p2"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {OLD_PATH: "old"}, build="300", version="V4")
+    assert [u["texture"] for u in plan["uploads"]] == [OLD_PATH] and plan["revived"][0]["previous"] == OLD_PATH
+    assert ledger.textures[OLD_PATH].status == L.SYNCED and ledger.textures[OLD_PATH].removed_in is None
+
+
+def test_texture_parked_because_the_name_existed_is_revived_too():
+    record = pending("new")
+    record.review_reason = "`File:T_ITEM_Example_Ore.png` already exists on the wiki"
+    ledger = L.Ledger(textures={OLD_PATH: removed_record(), NEW_PATH: record})
+    plan = L.plan_update(ledger, {NEW_PATH: "p1"}, L.diff(ledger, {NEW_PATH: "p1"}), {}, build="300", version="V4")
+    assert [r["texture"] for r in plan["revived"]] == [NEW_PATH]
+
+
+def test_revive_file_page_drops_the_notice_and_moves_the_category():
+    from assetsync.filepage import revive_file_page
+
+    old = ("{{Historical content|Removed in [[Changelog:V3.0.35.159586]]}}\n== Licensing == \n{{License|game}}\n\n"
+           "[[Category:Assets/2DArt/UI/Items/Item_Icons/Ores]]")
+    new = revive_file_page(old, "Assets/2DArt/UI/Items/Item_Icons/Ores", "Assets/2DArt/UI/Items/Item_Icons/Minerals")
+    assert "Historical" not in new and new.count("{{License|game}}") == 1
+    assert new.endswith("[[Category:Assets/2DArt/UI/Items/Item_Icons/Minerals]]") and "Ores" not in new
+    bare = revive_file_page("{{Historical content|Removed in [[Changelog:V1]]}}", "A/B", "A/C")
+    assert bare.startswith("== Licensing ==\n{{License|game}}") and "[[Category:A/C]]" in bare
+
+
+def test_publish_reuploads_revived_file_without_the_similarity_check(tmp_path, monkeypatch):
+    import json
+
+    from assetsync import cli
+
+    ledger = L.Ledger(textures={OLD_PATH: removed_record()})
+    scanned = {NEW_PATH: "p1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {NEW_PATH: "new"}, build="300", version="V4")
+    batch = tmp_path / "queue" / "300"
+    (batch / "png").mkdir(parents=True)
+    (batch / "png" / "c.png").write_bytes(b"png")
+    for item in plan["uploads"]:
+        item["png"] = "png/c.png"
+    (batch / "plan.json").write_text(json.dumps(plan))
+    monkeypatch.setattr(cli, "file_info", lambda *a: (_ for _ in ()).throw(AssertionError("not compared")))
+
+    class Wiki(UploadRecorder):
+        text = "{{Historical content|Removed in [[Changelog:V3]]}}\n[[Category:Assets/2DArt/UI/Items/Item_Icons/Ores]]"
+        def __init__(self):
+            super().__init__()
+            self.edits = []
+
+        def page_exists(self, title):
+            return True
+
+        def fetch_page(self, title):
+            from assetsync.wiki import WikiPage
+            return WikiPage(title, True, self.text)
+
+        def edit_page(self, title, text, summary, *, nocreate):
+            self.edits.append((title, text))
+
+    wiki, review = Wiki(), []
+    assert cli.publish_batch(batch, ledger, wiki, review, similar_db=40.0) == 0
+    assert wiki.uploaded == ["T_ITEM_Example_Ore.png"]
+    assert "Historical" not in wiki.edits[0][1] and "Minerals" in wiki.edits[0][1]
+    assert len(review) == 1 and "removed in V3.0.35.159586" in review[0]
+
+
+def test_redirects_point_at_the_ledger_file_name():
+    from assetsync.redirects import build_redirects
+
+    entries = [("NPC_Fisher", "Chief Fisheries Officer Dunski", FARMER_TWIN)]
+    names = {FARMER_TWIN: "T_Icon_Map_NPC_Farmer (MapIcons).png"}
+    found = build_redirects("ITEM", entries, synced={FARMER_TWIN}, names=names)
+    assert found.wanted == {"ITEM_Chief Fisheries Officer Dunski.png": "T_Icon_Map_NPC_Farmer (MapIcons).png"}
+    plan = plan_redirects({"ITEM_Chief Fisheries Officer Dunski.png": "T_Icon_Map_NPC_Farmer.png"}, found.wanted)
+    assert plan["retarget"][0]["previous"] == "T_Icon_Map_NPC_Farmer.png"
+
+
+# --- name clashes: renaming the existing file ---------------------------------------------
+
+def clash_batch(tmp_path):
+    import json
+
+    ledger = L.Ledger(textures={FARMER: synced("p1", "x1")},
+                      redirects={"ITEM_Cultivation Specialist Henrickson.png": "T_Icon_Map_NPC_Farmer.png"})
+    ledger.textures[FARMER].wiki_file = "T_Icon_Map_NPC_Farmer.png"
+    scanned = {FARMER: "p1", FARMER_TWIN: "q1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {FARMER_TWIN: "y1"}, build="200", version="V2")
+    batch = tmp_path / "queue" / "200"
+    (batch / "png").mkdir(parents=True)
+    (batch / "png" / "t.png").write_bytes(b"png")
+    for item in plan["new"]:
+        item["png"] = "png/t.png"
+    (batch / "plan.json").write_text(json.dumps(plan))
+    return ledger, batch
+
+
+SHARED_PAGE = ("== Licensing ==\n{{License|game}}\n\n[[Category:Assets/2DArt/UI/Icons]]\n"
+               "[[Category:Assets/2DArt/UI/Icons/MapIcons]]\n[[Category:NPC icons]]")
+
+
+class RenameWiki:
+    def __init__(self):
+        self.moves, self.edits, self.uploads = [], [], []
+        self.pages = {"File:ITEM Cultivation Specialist Henrickson.png":
+                      "#REDIRECT [[File:T_Icon_Map_NPC_Farmer.png]]\n[[Category:Image Redirects]]",
+                      "File:T Icon Map NPC Farmer.png": SHARED_PAGE}
+
+    def page_exists(self, title):
+        return "(" not in title  # the new names are free; categories exist
+
+    def move_page(self, old, new, reason, *, leave_redirect=True):
+        self.moves.append((old, new, leave_redirect))
+        self.pages[new.replace("_", " ")] = self.pages.pop(old.replace("_", " "), "")
+
+    def fetch_page(self, title):
+        from assetsync.wiki import WikiPage
+        title = title.replace("_", " ")  # like MediaWiki
+        return WikiPage(title, title in self.pages, self.pages.get(title, ""))
+
+    def edit_page(self, title, text, summary, *, nocreate):
+        self.edits.append((title, text))
+        self.pages[title.replace("_", " ")] = text
+
+    def upload_file(self, name, data, **kwargs):
+        self.uploads.append(name)
+        return {"result": "Success"}
+
+
+def patch_reads(monkeypatch):
+    from assetsync import cli
+
+    monkeypatch.setattr(cli, "redirects_to", lambda c, t: ["File:ITEM Cultivation Specialist Henrickson.png"])
+    usage = {"File:T_Icon_Map_NPC_Farmer.png": {"Cultivation Specialist Henrickson", "Some Guide"},
+             "File:ITEM Cultivation Specialist Henrickson.png": {"Cultivation Specialist Henrickson"}}
+    monkeypatch.setattr(cli, "image_usage", lambda c, t: usage.get(t, set()))
+    monkeypatch.setattr(cli, "file_info", lambda c, names: {})
+
+
+def test_publish_dry_run_plans_the_rename_but_changes_nothing(tmp_path, monkeypatch, capsys):
+    from assetsync import cli
+
+    patch_reads(monkeypatch)
+    ledger, batch = clash_batch(tmp_path)
+    review = []
+    cli.publish_batch(batch, ledger, None, review, reader=RenameWiki())
+    out = capsys.readouterr().out
+    assert "[dry run] rename File:T_Icon_Map_NPC_Farmer.png -> File:T_Icon_Map_NPC_Farmer (Icons).png" in out
+    assert "re-point File:ITEM Cultivation Specialist Henrickson.png" in out
+    assert ledger.textures[FARMER].wiki_file == "T_Icon_Map_NPC_Farmer.png"
+    assert any("[[Some Guide]]" in line for line in review)  # links the old name directly
+
+
+def test_publish_moves_the_file_and_repoints_its_redirects(tmp_path, monkeypatch):
+    from assetsync import cli
+
+    patch_reads(monkeypatch)
+    ledger, batch = clash_batch(tmp_path)
+    wiki, review = RenameWiki(), []
+    assert cli.publish_batch(batch, ledger, wiki, review) == 0
+    assert wiki.moves == [("File:T_Icon_Map_NPC_Farmer.png", "File:T_Icon_Map_NPC_Farmer (Icons).png", False)]
+    assert ("File:ITEM Cultivation Specialist Henrickson.png",
+                             "#REDIRECT [[File:T_Icon_Map_NPC_Farmer (Icons).png]]\n[[Category:Image Redirects]]") in wiki.edits
+    assert wiki.uploads == ["T_Icon_Map_NPC_Farmer (MapIcons).png"]
+    record = ledger.textures[FARMER]
+    assert (record.wiki_file, record.rename_to) == ("T_Icon_Map_NPC_Farmer (Icons).png", None)
+    assert ledger.redirects["ITEM_Cultivation Specialist Henrickson.png"] == "T_Icon_Map_NPC_Farmer (Icons).png"
+    assert any("renamed from" in line for line in review) and any("[[Some Guide]]" in line for line in review)
+
+
+def test_unfinished_rename_is_planned_again():
+    ledger = L.Ledger(textures={FARMER: synced("p1", "x1"), FARMER_TWIN: synced("q1", "y1")})
+    ledger.textures[FARMER].wiki_file = "T_Icon_Map_NPC_Farmer.png"
+    ledger.textures[FARMER].rename_to = "T_Icon_Map_NPC_Farmer (Icons).png"
+    ledger.textures[FARMER_TWIN].wiki_file = "T_Icon_Map_NPC_Farmer (MapIcons).png"
+    scanned = {FARMER: "p1", FARMER_TWIN: "q1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {}, build="201", version=None)
+    assert [(r["texture"], r["to"]) for r in plan["renames"]] == [(FARMER, "T_Icon_Map_NPC_Farmer (Icons).png")]
+
+
+def test_display_name_redirect_ends_on_the_texture_its_item_uses(tmp_path, monkeypatch):
+    """The item uses the MapIcons texture, while the shared file held the Icons one: the rename
+    re-points the redirect to the moved file, then the redirect plan moves it to the right one."""
+    import json
+
+    from assetsync import cli
+    from assetsync.redirects import build_redirects
+
+    patch_reads(monkeypatch)
+    ledger, batch = clash_batch(tmp_path)
+    names = L.wiki_names(ledger)
+    assert names[FARMER_TWIN] == "T_Icon_Map_NPC_Farmer (MapIcons).png"
+    found = build_redirects("ITEM", [("NPC", "Cultivation Specialist Henrickson", FARMER_TWIN)], names=names)
+    (batch / "redirects.json").write_text(json.dumps(plan_redirects(ledger.redirects, found.wanted)))
+    wiki = RenameWiki()
+    assert cli.publish_batch(batch, ledger, wiki, []) == 0
+    page = wiki.pages["File:ITEM Cultivation Specialist Henrickson.png"]
+    assert page.startswith("#REDIRECT [[File:T_Icon_Map_NPC_Farmer (MapIcons).png]]")
+    assert ledger.redirects["ITEM_Cultivation Specialist Henrickson.png"] == "T_Icon_Map_NPC_Farmer (MapIcons).png"
+
+
+def test_editor_redirect_to_a_renamed_shared_name_follows_the_game_data(tmp_path, monkeypatch):
+    import json
+
+    from assetsync import cli
+
+    patch_reads(monkeypatch)
+    ledger, batch = clash_batch(tmp_path)
+    ledger.redirects.clear()  # made by an editor, not this tool
+    wanted = {"ITEM_Cultivation Specialist Henrickson.png": "T_Icon_Map_NPC_Farmer (MapIcons).png"}
+    (batch / "redirects.json").write_text(json.dumps(plan_redirects(ledger.redirects, wanted)))
+    wiki = RenameWiki()
+    wiki.pages["File:ITEM Unrelated.png"] = "#REDIRECT [[File:Something_Else.png]]"
+    assert cli.publish_batch(batch, ledger, wiki, []) == 0
+    assert wiki.pages["File:ITEM Cultivation Specialist Henrickson.png"].startswith(
+        "#REDIRECT [[File:T_Icon_Map_NPC_Farmer (MapIcons).png]]")
+    assert wiki.pages["File:ITEM Unrelated.png"] == "#REDIRECT [[File:Something_Else.png]]"
+
+
+def test_keep_folder_category_drops_other_asset_folders_only():
+    from assetsync.filepage import keep_folder_category
+
+    icons, map_icons = f"{UI}/Icons", f"{UI}/Icons/MapIcons"
+    assert keep_folder_category(SHARED_PAGE, icons) == (
+        "== Licensing ==\n{{License|game}}\n\n[[Category:Assets/2DArt/UI/Icons]]\n[[Category:NPC icons]]")
+    # not in its folder yet: the first other folder becomes it, keeping the sort key
+    moved = "x\n[[Category:Assets/2DArt/UI/Hud|Example]]\n[[Category:Assets/2DArt/UI/Icons]]"
+    assert keep_folder_category(moved, f"{UI}/HUD") == "x\n[[Category:Assets/2DArt/UI/HUD|Example]]"
+    assert keep_folder_category("x", map_icons) == "x\n[[Category:Assets/2DArt/UI/Icons/MapIcons]]"
+    done = "x\n[[Category:Assets/2DArt/UI/Icons]]"
+    assert keep_folder_category(done, icons) == done
+
+
+def test_renamed_file_keeps_only_its_own_folder_category(tmp_path, monkeypatch, capsys):
+    from assetsync import cli
+
+    patch_reads(monkeypatch)
+    ledger, batch = clash_batch(tmp_path)
+    cli.publish_batch(batch, ledger, None, [], reader=RenameWiki())
+    assert "keep only Category:Assets/2DArt/UI/Icons (drop Category:Assets/2DArt/UI/Icons/MapIcons)" \
+        in capsys.readouterr().out
+    wiki = RenameWiki()
+    assert cli.publish_batch(batch, ledger, wiki, []) == 0
+    page = wiki.pages["File:T Icon Map NPC Farmer (Icons).png"]
+    assert "Icons/MapIcons" not in page and "[[Category:NPC icons]]" in page
+
+
+def test_test_wiki_address_and_login_come_from_secrets(monkeypatch):
+    import pytest
+
+    from assetsync.targets import TARGETS
+    from assetsync.wiki import MediaWikiError
+
+    test, live = TARGETS["test"], TARGETS["live"]
+    monkeypatch.delenv("ICARUS_TEST_WIKI_URL", raising=False)
+    with pytest.raises(MediaWikiError, match="ICARUS_TEST_WIKI_URL"):
+        _ = test.api_url
+    monkeypatch.setenv("ICARUS_TEST_WIKI_URL", "https://test.example/")
+    assert test.api_url == "https://test.example/api.php"
+    monkeypatch.setenv("ICARUS_TEST_WIKI_URL", "https://test.example/w/api.php")
+    assert test.api_url == "https://test.example/w/api.php"
+    assert test.label == "test" and "example" not in test.label  # never printed
+    assert (test.username_env, test.password_env) == (live.username_env, live.password_env)
+    assert live.api_url == "https://icarus.wiki.gg/api.php"
+
+
+def test_download_errors_do_not_name_the_host():
+    from assetsync.wikifiles import _shown
+
+    assert _shown("https://secret.example/images/a/ab/T_X%28Y%29.png") == "/images/a/ab/T_X(Y).png"

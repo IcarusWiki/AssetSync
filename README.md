@@ -68,3 +68,47 @@ python -m venv .venv; .\.venv\Scripts\pip install -e ".[dev]"
 .\.venv\Scripts\python -m assetsync scan "D:\...\Icarus\Content\Paks\pakchunk0_s20-WindowsNoEditor.pak" --out s20.json
 .\.venv\Scripts\python -m assetsync publish            # dry run of whatever is queued
 ```
+
+### Targets
+
+Each wiki has its own ledger and queue, because the wiki-side state (what each file shows, which redirects
+exist) belongs to one wiki. Pick one with `--target` on any command, or set `ASSETSYNC_TARGET`.
+
+| Target | Wiki | Folders | Login |
+|---|---|---|---|
+| `live` (default, CI) | icarus.wiki.gg | `ledger/`, `queue/` | `WIKIGG_USERNAME`, `WIKIGG_APP_PASSWORD` |
+| `test` | the secret `ICARUS_TEST_WIKI_URL` | `ledger-test/`, `queue-test/` | the same account as live, plus the HTTP gate `ICARUS_TEST_HTTP_USERNAME`/`_PASSWORD` |
+
+The test wiki's address is kept out of the code and the logs: it is only read from
+`ICARUS_TEST_WIKI_URL` (the site's base URL or its `api.php`). It can't be read anonymously,
+so its dry runs log in too.
+
+A target can set `similar_db` (targets.py). Before re-uploading a changed texture, publish
+then compares it with the wiki's current file and keeps that file when the two look the
+same (PSNR at or above the threshold). The comparison is cached per batch in
+`similarity.json`. `test` uses 40 dB: re-encoding noise is invisible (40–60 dB) while redrawn
+art lands below ~38 dB. `live` uploads every pixel change.
+
+### What publish keeps in step
+
+- **Moves.** A texture that moved to another folder keeps its wiki file; the file page is
+  filed under the new folder's category only. Other `Assets/...` folder categories on the
+  page are dropped; categories outside that tree are left alone.
+- **Categories.** A new folder gets its category page, `[[Category:{{BASEPAGENAME}}|{{SUBPAGENAME}}]]`,
+  which files it under its parent, sorted by its own name. A renamed folder (inferred from
+  moved textures, e.g. `Hud` -> `HUD`) has its category page moved without a redirect,
+  but only if everything in it is moving too; otherwise it goes to review.
+- **Removals.** A texture gone from the game gets `{{Historical content|Removed in [[Changelog:V...]]}}`.
+  The version is the build's own (`--version-file` / `ICARUS_VERSION_FILE`, else `--version`,
+  else the latest changelog page), even if that changelog page doesn't exist yet.
+- **Revivals.** A texture whose wiki name belongs to a historical file is uploaded over it
+  without review: the notice is removed, the standard license added, the category set. It is
+  listed in the review checklist afterwards.
+- **Name clashes.** Textures that share a name in different folders each get
+  `<name> (<parent folder>).png` (more folders, joined by `-`, if the parents match too). A
+  file already on the wiki under the shared name is moved to its new name without a
+  redirect, every redirect to it is re-pointed, and pages that link it directly are listed
+  for review. Names stay once given.
+- **Rate limits.** Reads and downloads are paced (0.5 s), writes too (2 s); every API call
+  sends `maxlag`, and HTTP 429 / `ratelimited` / `maxlag` answers are retried after the
+  server's `Retry-After`.

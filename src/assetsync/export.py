@@ -39,10 +39,16 @@ def export_textures(
         raise subprocess.CalledProcessError(result.returncode, command)
     exported = {}
     for texture in textures:
-        png = out_dir / f"{CONTENT_PREFIX}{texture}.png"
-        if png.exists():
+        png = find_png(out_dir, texture)
+        if png is not None:
             exported[texture] = png
     return exported
+
+
+def find_png(out_dir: Path, texture: str) -> Path | None:
+    """Where Ue4Export wrote ``texture``'s PNG under ``out_dir``, if it wrote one."""
+    png = out_dir / f"{CONTENT_PREFIX}{texture}.png"
+    return png if png.exists() else None
 
 
 def hash_exports(exported: dict[str, Path]) -> dict[str, str]:
