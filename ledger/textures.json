@@ -64550,9 +64550,9 @@
   "pak_sha1": "915c6aa03f32c75926e2f224b3c7b4d4af5c80cc",
   "pixel_sha256": "a4c34a243023d354594b820ad3358fd2ff843d65d1176900b789ee6429d81d00",
   "removed_in": null,
-  "status": "review",
-  "wiki_file": null,
-  "wiki_pixel_sha256": null
+  "status": "synced",
+  "wiki_file": "T_ITEM_Cub_Cage.png",
+  "wiki_pixel_sha256": "a4c34a243023d354594b820ad3358fd2ff843d65d1176900b789ee6429d81d00"
  },
  "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Cub_Cage_Full": {
   "first_seen": "27051540",
@@ -64560,9 +64560,9 @@
   "pak_sha1": "9219f484187dd0755d848faaaa65ae8000eeeead",
   "pixel_sha256": "7e5bc13e0cd2acf379b37defa20891af88767f954a23e053ee9b1b703353cbb7",
   "removed_in": null,
-  "status": "review",
-  "wiki_file": null,
-  "wiki_pixel_sha256": null
+  "status": "synced",
+  "wiki_file": "T_ITEM_Cub_Cage_Full.png",
+  "wiki_pixel_sha256": "7e5bc13e0cd2acf379b37defa20891af88767f954a23e053ee9b1b703353cbb7"
  },
  "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_DNA_AugmentationSerum": {
   "first_seen": "25956278",
