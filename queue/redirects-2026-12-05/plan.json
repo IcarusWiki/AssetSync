@@ -1,0 +1,58 @@
+{
+ "build": "redirects-2026-12-05",
+ "version": null,
+ "uploads": [],
+ "new": [],
+ "historical": [],
+ "review": [],
+ "renames": [
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Cooking_Station",
+   "from": "ITEM_Cooking_Station.png",
+   "to": "ITEM_Cooking_Station (Deployables).png",
+   "others": [],
+   "redirect": "ITEM_Cooking Station.png",
+   "redirect_to": "ITEM_Cooking_Station_V2.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Electric_Dehumidifier",
+   "from": "ITEM_Electric_Dehumidifier.png",
+   "to": "ITEM_Electric_Dehumidifier (Deployables).png",
+   "others": [],
+   "redirect": "ITEM_Electric Dehumidifier.png",
+   "redirect_to": "ITEM_Electric_Dehumidifier_V2.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Glassworking_Bench",
+   "from": "ITEM_Glassworking_Bench.png",
+   "to": "ITEM_Glassworking_Bench (Deployables).png",
+   "others": [],
+   "redirect": "ITEM_Glassworking Bench.png",
+   "redirect_to": "ITEM_Glassworking_Bench_V2.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Ice_Borer",
+   "from": "ITEM_Ice_Borer.png",
+   "to": "ITEM_Ice_Borer (Deployables).png",
+   "others": [],
+   "redirect": "ITEM_Ice Borer.png",
+   "redirect_to": "T_ITEM_Water_Borer.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Kitchen_Bench",
+   "from": "ITEM_Kitchen_Bench.png",
+   "to": "ITEM_Kitchen_Bench (Deployables).png",
+   "others": [],
+   "redirect": "ITEM_Kitchen Bench.png",
+   "redirect_to": "T_ITEM_Kitchen_Bench.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Tools/ITEM_Wooden_Fishing_Rod",
+   "from": "ITEM_Wooden_Fishing_Rod.png",
+   "to": "ITEM_Wooden_Fishing_Rod (Tools).png",
+   "others": [],
+   "redirect": "ITEM_Wooden Fishing Rod.png",
+   "redirect_to": "ITEM_FishingRod.png"
+  }
+ ]
+}

@@ -46685,6 +46685,7 @@
   "pak_sha1": "69bad93dc7734f3dbaa543c9ee21f636a68bbbe5",
   "pixel_sha256": "39cafec1db32caa48f853c2c839f958e235192a14cc1dd32de8bc8682b809d2e",
   "removed_in": null,
+  "rename_to": "ITEM_Cooking_Station (Deployables).png",
   "status": "synced",
   "wiki_file": "ITEM_Cooking_Station.png",
   "wiki_pixel_sha256": "39cafec1db32caa48f853c2c839f958e235192a14cc1dd32de8bc8682b809d2e"
@@ -46838,6 +46839,7 @@
   "pak_sha1": "0e7dc7a799d7021736dce8b074de6251cb9b944d",
   "pixel_sha256": "31f740988c6622212f6a33c6e01b89037440df58e30f669598e68a31396eb01c",
   "removed_in": null,
+  "rename_to": "ITEM_Electric_Dehumidifier (Deployables).png",
   "status": "synced",
   "wiki_file": "ITEM_Electric_Dehumidifier.png",
   "wiki_pixel_sha256": "31f740988c6622212f6a33c6e01b89037440df58e30f669598e68a31396eb01c"
@@ -47453,6 +47455,7 @@
   "pak_sha1": "58c16cc6c4ec98682b389909c73cd0554cbfea8b",
   "pixel_sha256": "21177dc38f82ed819a77e7714c775e8c6845cb1c977d9eea9eaa106e767dcf6c",
   "removed_in": null,
+  "rename_to": "ITEM_Glassworking_Bench (Deployables).png",
   "status": "synced",
   "wiki_file": "ITEM_Glassworking_Bench.png",
   "wiki_pixel_sha256": "21177dc38f82ed819a77e7714c775e8c6845cb1c977d9eea9eaa106e767dcf6c"
@@ -47518,6 +47521,7 @@
   "pak_sha1": "614c7092817b609501e698a6f2fb8274f0fca67b",
   "pixel_sha256": "8b89414e09f84440d77f3d2ebad8efce50986d0331d93020867d792f7679d71e",
   "removed_in": null,
+  "rename_to": "ITEM_Ice_Borer (Deployables).png",
   "status": "synced",
   "wiki_file": "ITEM_Ice_Borer.png",
   "wiki_pixel_sha256": "8b89414e09f84440d77f3d2ebad8efce50986d0331d93020867d792f7679d71e"
@@ -47825,6 +47829,7 @@
   "pak_sha1": "3a385a427337934409faf7b7de826516ac3eee41",
   "pixel_sha256": "5f271a333db0a35d23358f6f82cf2aa4406b1dcaf482f213689c2b6ace9d6b4a",
   "removed_in": null,
+  "rename_to": "ITEM_Kitchen_Bench (Deployables).png",
   "status": "synced",
   "wiki_file": "ITEM_Kitchen_Bench.png",
   "wiki_pixel_sha256": "5f271a333db0a35d23358f6f82cf2aa4406b1dcaf482f213689c2b6ace9d6b4a"
@@ -69406,6 +69411,7 @@
   "pak_sha1": "bb4aa4da1b8356ed4735913cee46ca19c7aa1d48",
   "pixel_sha256": "8725ea9e5d88f1deea4c338cb632e700d8b386dc0d1b538763183a967669a684",
   "removed_in": null,
+  "rename_to": "ITEM_Wooden_Fishing_Rod (Tools).png",
   "status": "synced",
   "wiki_file": "ITEM_Wooden_Fishing_Rod.png",
   "wiki_pixel_sha256": "8725ea9e5d88f1deea4c338cb632e700d8b386dc0d1b538763183a967669a684",

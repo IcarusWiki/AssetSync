@@ -1,0 +1,122 @@
+{
+ "create": [
+  {
+   "redirect": "ITEM_Bull.png",
+   "target": "Icon_PassiveCreature.png"
+  },
+  {
+   "redirect": "ITEM_Dead Colonist.png",
+   "target": "Icon_PassiveCreature.png"
+  },
+  {
+   "redirect": "ITEM_Ice Borer.png",
+   "target": "T_ITEM_Water_Borer.png",
+   "after_move": true
+  },
+  {
+   "redirect": "ITEM_Kitchen Bench.png",
+   "target": "T_ITEM_Kitchen_Bench.png",
+   "after_move": true
+  },
+  {
+   "redirect": "ITEM_Wooden Fishing Rod.png",
+   "target": "ITEM_FishingRod.png",
+   "after_move": true
+  }
+ ],
+ "retarget": [
+  {
+   "redirect": "ITEM_Refined Wood Fishing Rod.png",
+   "target": "ITEM_Wooden_Fishing_Rod (Tools).png",
+   "previous": "ITEM_Wooden_Fishing_Rod.png"
+  },
+  {
+   "redirect": "ITEM_Water Borer.png",
+   "target": "ITEM_Ice_Borer (Deployables).png",
+   "previous": "ITEM_Ice_Borer.png"
+  }
+ ],
+ "conflicts": {
+  "ITEM_Clipboard.png": [
+   "T_ITEM_Prop_Clipboard_A.png",
+   "T_ITEM_Prop_Clipboard_G.png"
+  ],
+  "ITEM_Concrete Furnace.png": [
+   "ITEM_Concrete_Furnace_V2.png",
+   "ITEM_Kit_Concrete_Furnace.png"
+  ],
+  "ITEM_Cooking Station.png": [
+   "ITEM_Cooking_Station (Deployables).png",
+   "ITEM_Cooking_Station_V2.png"
+  ],
+  "ITEM_Device Component.png": [
+   "ITEM_FactionMission_Tech1.png",
+   "ITEM_FactionMission_Tech2.png",
+   "ITEM_FactionMission_Tech3.png"
+  ],
+  "ITEM_Electric Dehumidifier.png": [
+   "ITEM_Electric_Dehumidifier (Deployables).png",
+   "ITEM_Electric_Dehumidifier_V2.png"
+  ],
+  "ITEM_Electric Furnace.png": [
+   "ITEM_Electric_Furnace_Large.png",
+   "ITEM_Kit_Electric_Furnace.png"
+  ],
+  "ITEM_Foundry.png": [
+   "T_ITEM_Anvil_Bench_T4.png",
+   "T_ITEM_Anvil_Bench_T4_v2.png"
+  ],
+  "ITEM_Glassworking Bench.png": [
+   "ITEM_Glassworking_Bench (Deployables).png",
+   "ITEM_Glassworking_Bench_V2.png"
+  ],
+  "ITEM_Honey Tea.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Honey.png"
+  ],
+  "ITEM_Hot Cocoa.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Cocoa.png"
+  ],
+  "ITEM_Ice Water.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Ice.png"
+  ],
+  "ITEM_Laptop.png": [
+   "T_ITEM_Collectable_Laptop.png",
+   "T_ITEM_Prop_Laptop_A.png"
+  ],
+  "ITEM_Purified Water.png": [
+   "T_ITEM_DRINK_PurificationPill.png",
+   "T_ITEM_DRINK_XigoPuri.png"
+  ],
+  "ITEM_Unknown component.png": [
+   "ITEM_Mission_HighTech_1.png",
+   "ITEM_Mission_HighTech_2.png",
+   "ITEM_Mission_HighTech_3.png"
+  ],
+  "ITEM_Water.png": [
+   "Icon_RecipeWater.png",
+   "T_ITEM_DRINK_Water.png"
+  ]
+ },
+ "skipped": [
+  "Item_Ashlands_Bunker_Note_1: Ruaumoko Bunker - Note #1",
+  "Item_Ashlands_Bunker_Note_2: Ruaumoko Bunker - Note #2",
+  "Item_Ashlands_Bunker_Note_3: Ruaumoko Bunker - Note #3",
+  "Item_Icesheet_Outpost_Note_1: Icesheet Outpost - Note #1",
+  "Item_Icesheet_Outpost_Note_2: Icesheet Outpost - Note #2",
+  "Item_Icesheet_Outpost_Note_3: Icesheet Outpost - Note #3",
+  "Item_Icesheet_Cave_Note_1: Icesheet Cave - Note #1",
+  "Item_Icesheet_Cave_Note_2: Icesheet Cave - Note #2",
+  "Item_Icesheet_Cave_Note_3: Icesheet Cave - Note #3",
+  "Item_GH_RG_MiningCamp_1: Olympus Mining Site Alpha - Scribbled Note #1",
+  "Item_GH_RG_MiningCamp_2: Olympus Mining Site Alpha - Scribbled Note #2",
+  "Mission_ELY5_note_1: Mo's Journal Entry #1",
+  "Mission_ELY5_note_2: Mo's Journal Entry #2",
+  "Mission_ELY5_note_3: Mo's Journal Entry #3",
+  "Mission_ELY5_note_4: Mo's Journal Entry #4",
+  "Mission_ELY5_note_5: Mo's Journal Entry #5"
+ ],
+ "review": {}
+}
