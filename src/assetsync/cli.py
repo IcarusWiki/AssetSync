@@ -7,6 +7,7 @@
   publish    carry out queued plans on the wiki (dry run unless --live)
   resolve    record a decision about a texture in review (--upload / --adopt / --ignore)
   audit      check the ledger against the wiki (read-only); --fix corrects the ledger
+  repair     check the text of file pages and redirects (license, categories, notices); --live fixes it
 
 Every command takes --target (default: $ASSETSYNC_TARGET, else live). A target is one wiki
 with its own ledger and queue folders; see targets.py.
@@ -337,6 +338,35 @@ def cmd_audit(args: argparse.Namespace) -> None:
     if args.fix:
         ledger.save(ledger_dir)
         print(f"Ledger corrected: {result.changed} changes")
+
+
+def cmd_repair(args: argparse.Namespace) -> None:
+    """Check the text of the pages AssetSync looks after; with --live, fix it on the wiki."""
+    from .repair import apply_repairs, plan_repairs, render_report
+
+    target = _target(args)
+    ledger_dir = target.ledger(REPO_ROOT)
+    if not (ledger_dir / "textures.json").exists():
+        sys.exit(f"No ledger for {target.name} at {target.ledger_dir}/")
+    ledger = L.Ledger.load(ledger_dir)
+    login = args.live or (bool(os.environ.get(target.username_env)) and bool(os.environ.get(target.password_env)))
+    client = target.client(login=login)
+    print(f"Target: {target.label}, ledger {target.ledger_dir}/" + ("" if args.live else " (dry run)"))
+    result = plan_repairs(ledger, client)
+    print(f"repair: {len(result.fixes)} pages to fix")
+    if args.live and len(result.fixes) > args.max_edits:
+        sys.exit(f"{len(result.fixes)} pages to fix is more than --max-edits {args.max_edits}; "
+                 "check the dry-run report, then run again with a higher limit")
+    if args.live:
+        apply_repairs(result, client)
+    else:
+        for fix in result.fixes:
+            print(f"[dry run] fix {fix.title}: {', '.join(fix.reasons)}")
+    report = render_report(result, target.name, args.live)
+    if args.report:
+        args.report.write_text(report, encoding="utf-8", newline="\n")
+    if result.failed:
+        sys.exit(f"{len(result.failed)} edits failed")
 
 
 def current_sha1(target: Target, name: str) -> str | None:
@@ -960,6 +990,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--max-downloads", type=int, metavar="N",
                    help="Download at most N files to compare (the rest are reported as not checked)")
     p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("repair", parents=[common],
+                       help="Check the text of file pages and redirects (dry run unless --live)")
+    p.add_argument("--live", action="store_true", help="Edit the pages that need it")
+    p.add_argument("--report", type=Path, help="Write the Markdown report here")
+    p.add_argument("--max-edits", type=int, default=100, metavar="N",
+                   help="Refuse a live run that would edit more than N pages (default 100)")
+    p.set_defaults(func=cmd_repair)
 
     args = parser.parse_args(argv)
     args.func(args)
