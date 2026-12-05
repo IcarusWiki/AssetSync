@@ -285,6 +285,40 @@ def _disambiguate(ledger: Ledger) -> list[dict]:
     return renames
 
 
+def reserve_redirect_titles(ledger: Ledger, redirects: dict[str, str]) -> list[dict]:
+    """Keep display-name redirect titles free of texture files (user rule, 2026-12-04).
+
+    A texture can be named like another item's display-name redirect: texture ITEM_Ice_Borer
+    against the Ice Borer item's "ITEM_Ice Borer.png" -> T_ITEM_Water_Borer.png. MediaWiki
+    shows a file over a redirect, so the redirect would never work. As for a name clash, the
+    texture takes "<name> (<folder>).png": a file already on the wiki under the redirect's title
+    is moved (returned like _disambiguate's renames, plus the ``redirect`` it makes way for), a
+    texture not on the wiki yet just takes the new name. ``redirects``: {redirect: target}.
+    """
+    reserved = {title_key(r): r for r, target in redirects.items() if title_key(r) != title_key(target)}
+    renames = []
+    for texture, record in sorted(ledger.textures.items()):
+        if record.status not in (SYNCED, REVIEW):
+            continue
+        if record.status == SYNCED and record.wiki_file:
+            redirect = reserved.get(title_key(record.wiki_file))
+            if redirect is None:
+                continue
+            if not record.rename_to or title_key(record.rename_to) in reserved:
+                record.rename_to = disambiguated_name(texture)
+            renames.append({"texture": texture, "from": record.wiki_file, "to": record.rename_to,
+                            "others": [], "redirect": redirect, "redirect_to": redirects[redirect]})
+        elif (record.status == SYNCED or is_pending_new(record) or EXISTS_REASON in (record.review_reason or "")) \
+                and title_key(target_name(texture, record)) in reserved:
+            # Not on the wiki yet (a texture in review for other reasons keeps its name until resolved).
+            record.wiki_file = disambiguated_name(texture)
+            if record.status == SYNCED:
+                record.wiki_pixel_sha256 = None
+            if record.review_reason and EXISTS_REASON in record.review_reason:
+                record.review_reason = None  # that was about the redirect's title
+    return renames
+
+
 def plan_update(
     ledger: Ledger,
     scanned: dict[str, str],
@@ -351,6 +385,8 @@ def plan_update(
 
     revived = _revive_historical(ledger, removed_files)
     renames = _disambiguate(ledger)
+    planned = {r["texture"] for r in renames}
+    renames += [r for r in reserve_redirect_titles(ledger, ledger.redirects) if r["texture"] not in planned]
 
     # Who holds, or is about to take, each wiki file name.
     claims: dict[str, list[str]] = {}
