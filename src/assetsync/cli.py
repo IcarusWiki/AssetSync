@@ -327,7 +327,8 @@ def cmd_audit(args: argparse.Namespace) -> None:
     ledger = L.Ledger.load(ledger_dir)
     login = bool(os.environ.get(target.username_env)) and bool(os.environ.get(target.password_env))
     client = target.client(login=login)  # a bot login gets higher query limits; reads only
-    trust = trusted_uploaders(client.username if login else None, before=args.trust_uploads_before)
+    trust = trusted_uploaders(client.username if login else None, before=args.trust_uploads_before,
+                              copies_kept=target.similar_db is not None)
     print(f"Target: {target.label}, ledger {target.ledger_dir}/; "
           f"trusted: the bot's AssetSync edits, plus {len(trust.extra)} listed accounts")
     result = audit(ledger, client, trust=trust, fix=args.fix, max_downloads=args.max_downloads)
@@ -584,10 +585,13 @@ def publish_batch(
                 client.edit_page(title, text, f"Asset back in the game - {changelog}", nocreate=True)
 
         for item in revived.values():
-            title = f"File:{item['wiki_file']}"
+            # A name clash in this same batch may have moved the file already: edit it where it is.
+            record = ledger.textures.get(item["texture"])
+            name = L.target_name(item["texture"], record) if record else item["wiki_file"]
+            title = f"File:{name}"
             if act(f"restore {title}: remove the historical notice, category {item['category']}", revive, title, item):
                 review.append(review_line(
-                    item["texture"], item["wiki_file"], plan["build"],
+                    item["texture"], name, plan["build"],
                     f"back in the game after being removed in {item.get('removed_in') or 'an earlier build'}"
                     + (f" (was `{item['previous']}`)" if item["previous"] != item["texture"] else "")
                     + "; uploaded over the historical file and its notice removed. Check it",

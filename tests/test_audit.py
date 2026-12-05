@@ -265,3 +265,31 @@ def test_file_uploaded_under_a_display_name_redirect_is_left_for_the_redirects_r
     result, _ = run(ledger, wiki, fix=True)
     assert kinds(result) == {f"{UI}/ITEM_Ice_Borer": A.UNDER_REDIRECT}
     assert ledger.textures[f"{UI}/ITEM_Ice_Borer"].status == L.SYNCED and result.changed == 0
+
+
+def test_a_page_repair_edit_does_not_make_an_editors_redirect_ours():
+    """Page repair only adds a category; the redirect still points where an editor set it."""
+    trust = A.Trust(bot=frozenset({BOT}))
+    assert not trust.ours(BOT, "Asset sync: page repair (Image Redirects category)")
+    ledger = L.Ledger(textures={}, redirects={"CRE_Mammoth.png": "T_Bestiary_Mammoth.png"})
+    wiki = FakeWiki(pages={"File:CRE_Mammoth.png": "ITEM_Mammoth_Head.png"},
+                    files={"ITEM_Mammoth_Head.png": ("m", EDITOR), "T_Bestiary_Mammoth.png": ("b", BOT)},
+                    editors={"File:CRE_Mammoth.png": (BOT, "Asset sync: page repair (Image Redirects category)")})
+    result, _ = run(ledger, wiki, fix=True)
+    assert kinds(result, redirects=True) == {"CRE_Mammoth.png": A.R_EDITOR}
+    assert ledger.redirects["CRE_Mammoth.png"] == "T_Bestiary_Mammoth.png"  # the editor's choice is kept
+
+
+def test_copier_uploads_are_seeded_where_publish_keeps_look_alike_files():
+    copy = "Asset sync: copy the current file from the source wiki"
+    ledger = L.Ledger(textures={f"{UI}/T_Copied": record("T_Copied.png")})
+    wiki = FakeWiki(files={"T_Copied.png": ("s-copy", BOT, copy)})
+    result, fetched = run(ledger, wiki, fix=True, pixels={"s-copy": "live pixels"},
+                          trust=A.trusted_uploaders(BOT, "", copies_kept=True))
+    assert kinds(result) == {f"{UI}/T_Copied": A.SEEDED} and fetched == []
+    assert ledger.textures[f"{UI}/T_Copied"].status == L.SYNCED
+    # elsewhere a copy is checked like anyone else's upload
+    ledger = L.Ledger(textures={f"{UI}/T_Copied": record("T_Copied.png")})
+    result, fetched = run(ledger, wiki, pixels={"s-copy": "live pixels"},
+                          trust=A.trusted_uploaders(BOT, ""))
+    assert kinds(result) == {f"{UI}/T_Copied": A.EDITOR} and fetched == ["s-copy"]

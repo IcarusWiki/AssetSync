@@ -50,11 +50,16 @@ def user_key(name: str) -> str:
 # Edit summaries AssetSync (and its one-time setup scripts) use. The bot account is shared with
 # other tools (and, on the test wiki, with the live -> test page copier), so an edit by the bot
 # only counts as AssetSync's when its summary says so. "Asset sync: copy ..." edits copied another
-# wiki's page, which may be an editor's work, so they don't count.
+# wiki's page, which may be an editor's work, so they don't count. Neither do "Asset sync: page
+# repair" edits: they only touch categories, license and notices, so a redirect whose last edit is
+# a repair still points where an editor (or the game) set it, and must not be claimed as ours.
 OWN_SUMMARY = re.compile(
-    r"^(Asset sync:(?! copy)|Automated asset update|Automated display-name redirect"
+    r"^(Asset sync:(?! copy| page repair)|Automated asset update|Automated display-name redirect"
     r"|Asset (moved|back|folder renamed) in the game)"
 )
+# The live -> test copier's uploads. On a target that keeps look-alike files (``similar_db``),
+# publish compared each copied file with the game's image and kept it on purpose.
+COPY_SUMMARY = re.compile(r"^Asset sync: copy")
 
 
 @dataclass(frozen=True)
@@ -64,6 +69,8 @@ class Trust:
     # Uploads older than this (ISO date/time, UTC) were measured when the ledger was built (the
     # one-time reconcile), so a first audit can record their SHA1 without downloading them.
     before: str | None = None
+    # Seed (record the SHA1 of) files the copier uploaded: for targets with ``similar_db``.
+    copies_kept: bool = False
 
     def ours(self, user: str | None, comment: str | None) -> bool:
         if not user:
@@ -71,17 +78,21 @@ class Trust:
         key = user_key(user)
         return key in self.extra or (key in self.bot and bool(OWN_SUMMARY.match(comment or "")))
 
-    def measured(self, timestamp: str | None) -> bool:
-        return bool(self.before and timestamp and timestamp < self.before)
+    def measured(self, timestamp: str | None, comment: str | None = None) -> bool:
+        """The upload was already compared with the game's image (no download needed to seed it)."""
+        return bool(self.before and timestamp and timestamp < self.before) or bool(
+            self.copies_kept and COPY_SUMMARY.match(comment or ""))
 
 
-def trusted_uploaders(login: str | None, extra: str | None = None, before: str | None = None) -> Trust:
+def trusted_uploaders(login: str | None, extra: str | None = None, before: str | None = None,
+                      copies_kept: bool = False) -> Trust:
     """The logged-in bot (its edits count when their summary is AssetSync's), plus the
     comma-separated accounts in $ASSETSYNC_TRUSTED_UPLOADERS (kept out of the public code),
     e.g. the account that did the original bulk upload the ledger was reconciled against."""
     names = (extra if extra is not None else os.environ.get(TRUSTED_ENV, "")).split(",")
     return Trust(bot=frozenset({user_key(login)} if login else ()),
-                 extra=frozenset(user_key(n) for n in names if n.strip()), before=before or None)
+                 extra=frozenset(user_key(n) for n in names if n.strip()), before=before or None,
+                 copies_kept=copies_kept)
 
 
 @dataclass
@@ -225,7 +236,7 @@ def classify_file(
     if record.wiki_sha1 and state.sha1 == record.wiki_sha1:
         return OK, ""
     by_us = trust.ours(state.user, state.comment)
-    if not record.wiki_sha1 and (by_us or trust.measured(state.timestamp)):
+    if not record.wiki_sha1 and (by_us or trust.measured(state.timestamp, state.comment)):
         return SEEDED, f"last uploaded by {_who(state)}"
     pixel = pixels(state)
     if pixel is None:

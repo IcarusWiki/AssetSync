@@ -138,6 +138,9 @@ audit records the SHA1 of files it can vouch for without downloading them: Asset
 (the bot account with an AssetSync edit summary; the account is shared with other tools), accounts in
 `ASSETSYNC_TRUSTED_UPLOADERS`, and files last uploaded before `--trust-uploads-before` (the one-time
 reconcile of 2026-10-17 measured those). The rest are downloaded once; later audits take minutes.
+On a target that keeps look-alike files (`test`), files the live -> test copier uploaded count as
+measured too: publish compared each with the game image and kept it. Page-repair edits never make a
+redirect "ours": they only add categories, so its target is still whoever set it.
 
 | Finding | With fix |
 |---|---|
