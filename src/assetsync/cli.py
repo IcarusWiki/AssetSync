@@ -6,6 +6,7 @@
   redirects  queue display-name redirects (ITEM_, ACH_ and CRE_; see redirects.py)
   publish    carry out queued plans on the wiki (dry run unless --live)
   resolve    record a decision about a texture in review (--upload / --adopt / --ignore)
+  audit      check the ledger against the wiki (read-only); --fix corrects the ledger
 
 Every command takes --target (default: $ASSETSYNC_TARGET, else live). A target is one wiki
 with its own ledger and queue folders; see targets.py.
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -291,9 +293,44 @@ def cmd_publish(args: argparse.Namespace) -> None:
         args.review_out.write_text("\n".join(review_lines) + "\n", encoding="utf-8")
 
 
+def cmd_audit(args: argparse.Namespace) -> None:
+    """Check the ledger against the wiki; with --fix, correct the ledger (never the wiki)."""
+    from .audit import audit, render_report, trusted_uploaders
+
+    target = _target(args)
+    ledger_dir = target.ledger(REPO_ROOT)
+    if not (ledger_dir / "textures.json").exists():
+        sys.exit(f"No ledger for {target.name} at {target.ledger_dir}/")
+    ledger = L.Ledger.load(ledger_dir)
+    login = bool(os.environ.get(target.username_env)) and bool(os.environ.get(target.password_env))
+    client = target.client(login=login)  # a bot login gets higher query limits; reads only
+    trust = trusted_uploaders(client.username if login else None, before=args.trust_uploads_before)
+    print(f"Target: {target.label}, ledger {target.ledger_dir}/; "
+          f"trusted: the bot's AssetSync edits, plus {len(trust.extra)} listed accounts")
+    result = audit(ledger, client, trust=trust, fix=args.fix, max_downloads=args.max_downloads)
+    report = render_report(result, target.name, args.fix)
+    if args.report:
+        args.report.write_text(report, encoding="utf-8", newline="\n")
+    print(report.split("\n\n", 2)[1])  # the counts
+    if args.fix:
+        ledger.save(ledger_dir)
+        print(f"Ledger corrected: {result.changed} changes")
+
+
+def current_sha1(target: Target, name: str) -> str | None:
+    """The SHA1 of File:<name> on the wiki now, or None if it can't be read (one query)."""
+    try:
+        login = bool(os.environ.get(target.username_env)) and bool(os.environ.get(target.password_env))
+        return file_info(target.client(login=login), [name]).get(name, {}).get("sha1")
+    except (MediaWikiError, OSError) as exc:
+        print(f"  (couldn't read File:{name}'s SHA1 from the wiki: {exc}; the next audit records it)")
+        return None
+
+
 def cmd_resolve(args: argparse.Namespace) -> None:
     """Record a human decision about a texture in review."""
-    ledger_dir = _target(args).ledger(REPO_ROOT)
+    target = _target(args)
+    ledger_dir = target.ledger(REPO_ROOT)
     ledger = L.Ledger.load(ledger_dir)
     texture = args.texture.removeprefix("Icarus/Content/").removeprefix("/Game/")
     record = ledger.textures.get(texture)
@@ -316,6 +353,8 @@ def cmd_resolve(args: argparse.Namespace) -> None:
             print(f"{texture}: will be uploaded as File:{name} on the next run, replacing what is there")
         else:
             record.wiki_pixel_sha256 = record.pixel_sha256
+            # The file stays as it is; the ledger audit compares against this SHA1 from now on.
+            record.wiki_sha1 = current_sha1(target, name)
             print(f"{texture}: File:{name} on the wiki is taken as is; later game changes are uploaded")
     ledger.save(ledger_dir)
 
@@ -401,8 +440,8 @@ def publish_batch(
             for i in plan["uploads"]
             if "png" in i and i["texture"] not in revived and i["texture"] not in blocked
         ]
-        same, unchecked = (
-            looks_unchanged(batch, comparable, reader, similar_db) if similar_db and comparable else ({}, set())
+        same, unchecked, kept_sha1 = (
+            looks_unchanged(batch, comparable, reader, similar_db) if similar_db and comparable else ({}, set(), {})
         )
         if unchecked:
             failures += len(unchecked)
@@ -419,18 +458,21 @@ def publish_batch(
                     record = ledger.textures[item["texture"]]
                     record.wiki_file = item["wiki_file"]
                     record.wiki_pixel_sha256 = item["pixel_sha256"]
+                    record.wiki_sha1 = kept_sha1.get(item["texture"])  # the file that stays
                 continue
+            data = (batch / item["png"]).read_bytes()
             if act(
                 f"upload File:{item['wiki_file']}",
                 client and client.upload_file,
                 item["wiki_file"],
-                (batch / item["png"]).read_bytes(),
+                data,
                 comment=summary,
                 text=new_file_page(item["category"]),
             ):
                 record = ledger.textures[item["texture"]]
                 record.wiki_file = item["wiki_file"]
                 record.wiki_pixel_sha256 = item["pixel_sha256"]
+                record.wiki_sha1 = hashlib.sha1(data).hexdigest()  # what the wiki now stores
         new_items = [
             item for item in plan.get("new", [])
             if "png" in item and (r := ledger.textures.get(item["texture"])) is not None and L.is_pending_new(r)
@@ -459,6 +501,7 @@ def publish_batch(
                 record.status = L.SYNCED
                 record.wiki_file = item["wiki_file"]
                 record.wiki_pixel_sha256 = item["pixel_sha256"]
+                record.wiki_sha1 = hashlib.sha1((batch / item["png"]).read_bytes()).hexdigest()
 
         def mark(title: str, label: str) -> None:
             page = client.fetch_page(title)
@@ -653,11 +696,11 @@ def category_reader(reader: MediaWikiClient):
 
 def looks_unchanged(
     batch: Path, uploads: list[dict], reader: MediaWikiClient, threshold: float
-) -> tuple[dict[str, float], set[str]]:
+) -> tuple[dict[str, float], set[str], dict[str, str]]:
     """Compare each queued upload with the wiki's current file.
 
     Returns ({texture: PSNR} for those at or above ``threshold``, {textures that couldn't be
-    compared}). Results are kept in ``<batch>/similarity.json`` (keyed by the wiki file's SHA1
+    compared}, {texture: the kept wiki file's SHA1}). Results are kept in ``<batch>/similarity.json`` (keyed by the wiki file's SHA1
     and the new image's pixel hash), so a dry run's downloads aren't repeated by the live run.
     """
     cache_path = batch / "similarity.json"
@@ -665,6 +708,7 @@ def looks_unchanged(
     info = file_info(reader, [item["wiki_file"] for item in uploads])
     same: dict[str, float] = {}
     unchecked: set[str] = set()
+    sha1s: dict[str, str] = {}
     downloaded = 0
     for n, item in enumerate(uploads, 1):
         current = info.get(item["wiki_file"])
@@ -687,13 +731,14 @@ def looks_unchanged(
                 print(f"  compared {n}/{len(uploads)} uploads with the wiki")
         if db >= threshold:
             same[item["texture"]] = db
+            sha1s[item["texture"]] = current["sha1"]
     if downloaded:
         _write_json(cache_path, cache)
     print(
         f"Similarity check ({threshold:g} dB): {len(same)} of {len(uploads)} changed textures look the same "
         f"as the wiki's file and are kept; {len(uploads) - len(same) - len(unchecked)} will be uploaded"
     )
-    return same, unchecked
+    return same, unchecked, sha1s
 
 
 def resolve_help(target: Target) -> str:
@@ -844,6 +889,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--as", dest="as_name", metavar="NAME.png",
                    help="Wiki file name to use instead of the texture name (for name clashes)")
     p.set_defaults(func=cmd_resolve)
+
+    p = sub.add_parser("audit", parents=[common], help="Check the ledger against the wiki (read-only)")
+    p.add_argument("--fix", action="store_true", help="Correct the ledger (never the wiki)")
+    p.add_argument("--report", type=Path, help="Write the Markdown report here")
+    p.add_argument("--trust-uploads-before", metavar="DATE",
+                   help="Files last uploaded before this UTC date were measured into the ledger (the one-time "
+                        "reconcile); a first audit records their SHA1 without downloading them")
+    p.add_argument("--max-downloads", type=int, metavar="N",
+                   help="Download at most N files to compare (the rest are reported as not checked)")
+    p.set_defaults(func=cmd_audit)
 
     args = parser.parse_args(argv)
     args.func(args)

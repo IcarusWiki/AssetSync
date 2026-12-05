@@ -1,0 +1,95 @@
+name: Ledger audit
+
+# Manual check of the ledger against a wiki: does every file AssetSync synced still hold the
+# image it put there, and does every redirect it made still point where the ledger says?
+# Read-only on the wiki. With "fix", it opens a PR that corrects the ledger; after merging,
+# the next pipeline run re-uploads files and the next Redirects run fixes redirects.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which wiki
+        type: choice
+        options: [live, test]
+        default: live
+      fix:
+        description: Open a PR that corrects the ledger
+        type: boolean
+        default: false
+      trust_uploads_before:
+        description: >-
+          Files last uploaded before this UTC date were measured into the ledger (the one-time reconcile
+          of 2026-10-17), so the first audit records their SHA1 without downloading them. Clear it to
+          download and check everything.
+        type: string
+        default: "2026-10-17"
+
+concurrency:
+  # Not "publish-assets": a queued run in that group would cancel a pending publish.
+  group: ledger-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    # The first audit downloads every file it can't vouch for (about an hour on live, paced).
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Audit
+        env:
+          ASSETSYNC_TARGET: ${{ inputs.target }}
+          WIKIGG_USERNAME: ${{ secrets.WIKIGG_BOT_USERNAME }}
+          WIKIGG_APP_PASSWORD: ${{ secrets.WIKIGG_BOT_APP_PASSWORD }}
+          ICARUS_TEST_WIKI_URL: ${{ secrets.ICARUS_TEST_WIKI_URL }}
+          ICARUS_TEST_HTTP_USERNAME: ${{ secrets.ICARUS_TEST_HTTP_USERNAME }}
+          ICARUS_TEST_HTTP_PASSWORD: ${{ secrets.ICARUS_TEST_HTTP_PASSWORD }}
+          ASSETSYNC_TRUSTED_UPLOADERS: ${{ secrets.ASSETSYNC_TRUSTED_UPLOADERS }}
+          FIX: ${{ inputs.fix }}
+          TRUST_BEFORE: ${{ inputs.trust_uploads_before }}
+        run: |
+          args=(--report audit.md)
+          [ "$FIX" = true ] && args+=(--fix)
+          [ -n "$TRUST_BEFORE" ] && args+=(--trust-uploads-before "$TRUST_BEFORE")
+          python -m assetsync audit "${args[@]}"
+          # The job summary has a size limit; the full report is in the artifact.
+          head -c 900000 audit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ledger-audit-${{ inputs.target }}
+          path: audit.md
+          if-no-files-found: ignore
+      - name: Open a PR with the ledger corrections
+        if: inputs.fix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          ledger=$([ "$TARGET" = live ] && echo ledger || echo "ledger-$TARGET")
+          if git diff --quiet -- "$ledger"; then
+            echo "The ledger already matches the wiki; no PR needed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="audit/$TARGET-$(date -u +%Y-%m-%d-%H%M)"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git switch -c "$branch"
+          git add -A "$ledger"
+          git commit -m "Ledger audit corrections for $TARGET ($(date -u +%Y-%m-%d))"
+          git push origin "$branch"
+          # A PR body is limited to 65536 characters; the full report is in the run's artifact.
+          { head -c 60000 audit.md; echo; echo; echo "Full report: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > body.md
+          gh pr create --base main --head "$branch" \
+            --title "Ledger audit corrections for $TARGET ($(date -u +%Y-%m-%d))" --body-file body.md

@@ -578,8 +578,10 @@ def test_resolve(tmp_path, monkeypatch):
     assert FARMER_TWIN in L.pending_export(ledger)  # exported and uploaded on the next run
     assert ledger.textures[NEW].status == L.IGNORED
 
+    monkeypatch.setattr(cli, "current_sha1", lambda target, name: "sha-on-wiki")
     cli.main(["resolve", FARMER_TWIN, "--adopt", "--as", "T_Icon_Map_NPC_Farmer_MapIcons.png"])
-    assert L.Ledger.load(tmp_path / "ledger").textures[FARMER_TWIN].wiki_pixel_sha256 == "y1"
+    adopted = L.Ledger.load(tmp_path / "ledger").textures[FARMER_TWIN]
+    assert (adopted.wiki_pixel_sha256, adopted.wiki_sha1) == ("y1", "sha-on-wiki")
 
 # --- targets (one wiki + ledger + queue each) ------------------------------------------------
 
