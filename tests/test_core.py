@@ -1261,3 +1261,43 @@ def test_redirect_waits_when_the_file_under_it_could_not_move(tmp_path, monkeypa
     assert ledger.textures[BORER].rename_to  # tried again next run
     assert ledger.redirects["ITEM_Ice Borer.png"] == "T_ITEM_Water_Borer.png"  # unchanged
     assert any("the name is taken" in line for line in review)
+
+
+def test_revival_edits_the_file_where_a_name_clash_moved_it(tmp_path, monkeypatch):
+    """Same batch: the revived file was moved to its folder name first, so the notice is removed
+    there, not at the old title."""
+    import json
+
+    from assetsync import cli
+
+    ledger = L.Ledger(textures={OLD_PATH: removed_record()})
+    scanned = {NEW_PATH: "p1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {NEW_PATH: "new"}, build="300", version="V4")
+    moved = "T_ITEM_Example_Ore (Minerals).png"
+    ledger.textures[NEW_PATH].wiki_file = moved  # what the clash rename earlier in the batch did
+    batch = tmp_path / "queue" / "300"
+    (batch / "png").mkdir(parents=True)
+    (batch / "png" / "c.png").write_bytes(b"png")
+    for item in plan["uploads"]:
+        item["png"], item["wiki_file"] = "png/c.png", moved
+    (batch / "plan.json").write_text(json.dumps(plan))
+    monkeypatch.setattr(cli, "file_info", lambda *a: {})
+
+    class Wiki(UploadRecorder):
+        def __init__(self):
+            super().__init__()
+            self.edits = []
+
+        def page_exists(self, title):
+            return True
+
+        def fetch_page(self, title):
+            from assetsync.wiki import WikiPage
+            return WikiPage(title, True, "{{Historical content|Removed in [[Changelog:V3]]}}\n[[Category:X]]")
+
+        def edit_page(self, title, text, summary, *, nocreate):
+            self.edits.append((title, text))
+
+    wiki = Wiki()
+    assert cli.publish_batch(batch, ledger, wiki, [], similar_db=40.0) == 0
+    assert [t for t, _ in wiki.edits] == [f"File:{moved}"]

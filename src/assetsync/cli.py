@@ -585,10 +585,13 @@ def publish_batch(
                 client.edit_page(title, text, f"Asset back in the game - {changelog}", nocreate=True)
 
         for item in revived.values():
-            title = f"File:{item['wiki_file']}"
+            # A name clash in this same batch may have moved the file already: edit it where it is.
+            record = ledger.textures.get(item["texture"])
+            name = L.target_name(item["texture"], record) if record else item["wiki_file"]
+            title = f"File:{name}"
             if act(f"restore {title}: remove the historical notice, category {item['category']}", revive, title, item):
                 review.append(review_line(
-                    item["texture"], item["wiki_file"], plan["build"],
+                    item["texture"], name, plan["build"],
                     f"back in the game after being removed in {item.get('removed_in') or 'an earlier build'}"
                     + (f" (was `{item['previous']}`)" if item["previous"] != item["texture"] else "")
                     + "; uploaded over the historical file and its notice removed. Check it",
