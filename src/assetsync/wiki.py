@@ -388,7 +388,11 @@ class MediaWikiClient:
     def page_exists(self, page_title: str) -> bool:
         return self.fetch_page(page_title).exists
 
-    def edit_page(self, page_title: str, text: str, summary: str, *, nocreate: bool) -> None:
+    def edit_page(
+        self, page_title: str, text: str, summary: str, *, nocreate: bool, basetimestamp: str | None = None
+    ) -> None:
+        """``basetimestamp``: the revision the new text was based on; if someone saved the page
+        since, MediaWiki refuses with an ``editconflict`` error instead of overwriting them."""
         if not self.csrf_token:
             raise MediaWikiError("Cannot edit wiki page before calling login().")
 
@@ -404,6 +408,8 @@ class MediaWikiClient:
         }
         if nocreate:
             payload["nocreate"] = "1"
+        if basetimestamp:
+            payload["basetimestamp"] = basetimestamp
 
         try:
             edit_data = self._perform_write_request(

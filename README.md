@@ -152,4 +152,25 @@ reconcile of 2026-10-17 measured those). The rest are downloaded once; later aud
 | Files in `Category:Assets/2DArt/UI` that the ledger doesn't know | Report only |
 
 With **fix** ticked, the workflow opens a PR with the ledger corrections; merging it is the decision to
-repair. Page text (categories, license, historical notices) isn't part of the audit.
+repair. Page text (categories, license, historical notices) is checked by the Page repair workflow below.
+
+### Page repair
+
+The **Page repair** workflow (manual; pick `live` or `test`) checks the text of the pages AssetSync
+looks after: `python -m assetsync repair [--live] [--report repair.md] [--max-edits N]`. Its first job
+is a dry run that lists every planned edit (with a diff) in the run summary; the second job makes the
+edits only after it is approved (environment `wiki-live`, which has required reviewers). It reads every
+page again before editing and saves with the revision it read, so a page someone edited in between is
+skipped, never overwritten; the next run looks at it again. `max_edits` (default 100) stops a run that
+would edit more pages than expected.
+
+| Page | What it should hold |
+|---|---|
+| File of a texture in the game | `== Licensing ==` / `{{License|game}}`, its texture's folder category only, no historical notice |
+| File of a removed texture | The same in its last folder, plus `{{Historical content|Removed in [[Changelog:…]]}}` |
+| Display-name redirect (in `ledger/redirects.json`) | `[[Category:Image Redirects]]`; the target is never touched, also when an editor set it |
+
+Only what's wrong changes: a summary, topic categories and sort keys stay. A file a texture in the game
+holds is current, even if a removed texture once shared it. Missing files, pages that became redirects,
+and files in the asset categories the ledger doesn't know are reported only (the ledger audit handles
+files). Edits use the summary `Asset sync: page repair (<what changed>)`.

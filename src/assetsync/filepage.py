@@ -80,12 +80,18 @@ def keep_folder_category(text: str, category: str, tree: str = ASSET_TREE) -> st
     return ensure_category(result, category)
 
 
+HISTORICAL = re.compile(r"\{\{\s*Historical[ _]content\b[^}]*\}\}\n?", re.IGNORECASE)
+LICENSE = re.compile(r"\{\{\s*License\b", re.IGNORECASE)
+LICENSE_SECTION = "== Licensing ==\n{{License|game}}"
+NO_LICENSE_CATEGORY = "Files without License template"
+
+
 def revive_file_page(text: str, old_category: str, new_category: str) -> str:
     """A historical file whose image is back in the game: drop {{Historical content}}, make sure
     the standard license is there, and file it under the texture's current folder only."""
-    body = re.sub(r"\{\{\s*Historical[ _]content\b[^}]*\}\}\n?", "", text, flags=re.IGNORECASE).strip()
-    if not re.search(r"\{\{\s*License\b", body, re.IGNORECASE):
-        body = "== Licensing ==\n{{License|game}}" + (f"\n\n{body}" if body else "")
+    body = HISTORICAL.sub("", text).strip()
+    if not LICENSE.search(body):
+        body = LICENSE_SECTION + (f"\n\n{body}" if body else "")
     return keep_folder_category(body, new_category)
 
 
@@ -116,3 +122,54 @@ def retarget_redirect(text: str, new_file: str) -> str:
         count=1,
         flags=re.IGNORECASE,
     )
+
+
+# --- page repair (user request, 2026-12-05) -------------------------------------------------
+
+def _add_license(text: str) -> str:
+    """Add the standard license section after the page body, before its trailing categories."""
+    text = _category_pattern(NO_LICENSE_CATEGORY).sub("", text).rstrip()
+    lines = text.split("\n") if text else []
+    split = len(lines)
+    while split and (not lines[split - 1].strip() or _ANY_CATEGORY.fullmatch(lines[split - 1].strip())):
+        split -= 1
+    body = "\n".join(lines[:split]).rstrip()
+    categories = "\n".join(line for line in lines[split:] if line.strip())
+    page = f"{body}\n{LICENSE_SECTION}" if body else LICENSE_SECTION
+    return f"{page}\n\n{categories}" if categories else page
+
+
+def repair_file_page(text: str, category: str, *, removed_in: str | None = None) -> tuple[str, list[str]]:
+    """The file page as AssetSync's conventions want it, and what changed.
+
+    A current file (``removed_in`` None) has no historical notice; a removed one has one. Both
+    have the standard license and sit in their texture's folder category only (its last folder,
+    for a removed texture). Everything else on the page (a summary, topic categories, sort
+    keys) is kept. A page that is already right comes back unchanged, with no reasons."""
+    reasons = []
+    if removed_in is None:
+        fixed = HISTORICAL.sub("", text)
+        if fixed != text:
+            reasons.append("historical notice removed")
+            text = fixed.strip()
+    elif not HISTORICAL.search(text):
+        text = mark_historical(text, removed_in)
+        reasons.append("historical notice added")
+    if not LICENSE.search(text):
+        text = _add_license(text)
+        reasons.append("license added")
+    if not folder_categories(text):
+        text = f"{text.rstrip()}\n\n[[Category:{category}]]"  # the standard layout: a blank line before it
+        reasons.append("folder category")
+    fixed = keep_folder_category(text, category)
+    if fixed != text:
+        reasons.append("folder category")
+        text = fixed
+    return text, reasons
+
+
+def repair_redirect_page(text: str) -> tuple[str, list[str]]:
+    """A display-name redirect belongs in Category:Image Redirects; its target is never touched."""
+    if has_category(text, REDIRECT_CATEGORY):
+        return text, []
+    return ensure_category(text, REDIRECT_CATEGORY), ["Image Redirects category"]
