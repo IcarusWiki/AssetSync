@@ -1154,3 +1154,110 @@ def test_download_errors_do_not_name_the_host():
     from assetsync.wikifiles import _shown
 
     assert _shown("https://secret.example/images/a/ab/T_X%28Y%29.png") == "/images/a/ab/T_X(Y).png"
+
+
+# --- texture files under display-name redirect titles -------------------------------------
+
+BORER = "Assets/2DArt/UI/Items/Item_Icons/Deployables/ITEM_Ice_Borer"
+BORER_REDIRECT = {"ITEM_Ice Borer.png": "T_ITEM_Water_Borer.png"}
+
+
+def borer_ledger():
+    record = synced("p1", "x1")
+    record.wiki_file = "ITEM_Ice_Borer.png"
+    return L.Ledger(textures={BORER: record},
+                    redirects={**BORER_REDIRECT, "ITEM_Water Borer.png": "ITEM_Ice_Borer.png"})
+
+
+def test_texture_under_a_redirect_title_moves_to_its_folder_name():
+    ledger = borer_ledger()
+    renames = L.reserve_redirect_titles(ledger, ledger.redirects)
+    assert renames == [{"texture": BORER, "from": "ITEM_Ice_Borer.png", "to": "ITEM_Ice_Borer (Deployables).png",
+                        "others": [], "redirect": "ITEM_Ice Borer.png", "redirect_to": "T_ITEM_Water_Borer.png"}]
+    assert ledger.textures[BORER].rename_to == "ITEM_Ice_Borer (Deployables).png"
+    # planned again until it happens, with the same name
+    assert L.reserve_redirect_titles(ledger, ledger.redirects)[0]["to"] == "ITEM_Ice_Borer (Deployables).png"
+    # the pipeline plans it too
+    scanned = {BORER: "p1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {}, build="300", version=None)
+    assert [r["to"] for r in plan["renames"]] == ["ITEM_Ice_Borer (Deployables).png"]
+
+
+def test_new_texture_named_like_a_redirect_takes_its_folder_name():
+    ledger = L.Ledger(redirects=dict(BORER_REDIRECT))
+    scanned = {BORER: "p1"}
+    plan = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {BORER: "x1"}, build="300", version=None)
+    assert plan["new"][0]["wiki_file"] == "ITEM_Ice_Borer (Deployables).png" and not plan["renames"]
+
+
+def test_a_redirect_to_the_texture_itself_reserves_nothing():
+    ledger = borer_ledger()
+    assert L.reserve_redirect_titles(ledger, {"ITEM_Ice Borer.png": "ITEM_Ice_Borer.png"}) == []
+    assert ledger.textures[BORER].rename_to is None
+
+
+def test_publish_moves_the_file_off_the_redirect_title_and_restores_the_redirect(tmp_path, monkeypatch, capsys):
+    import json
+
+    from assetsync import cli
+
+    ledger = borer_ledger()
+    renames = L.reserve_redirect_titles(ledger, ledger.redirects)
+    batch = tmp_path / "queue" / "redirects-2026-12-04"
+    batch.mkdir(parents=True)
+    (batch / "plan.json").write_text(json.dumps({"build": batch.name, "version": None, "uploads": [], "new": [],
+                                                 "historical": [], "review": [], "renames": renames}))
+    wanted = {**BORER_REDIRECT, "ITEM_Water Borer.png": "ITEM_Ice_Borer (Deployables).png"}
+    plan = plan_redirects({"ITEM_Water Borer.png": "ITEM_Ice_Borer.png"}, wanted)
+    plan["create"][0]["after_move"] = True
+    (batch / "redirects.json").write_text(json.dumps(plan))
+    monkeypatch.setattr(cli, "redirects_to", lambda c, t: ["File:ITEM Water Borer.png"])
+    monkeypatch.setattr(cli, "image_usage", lambda c, t: set())
+    under = "#REDIRECT [[File:T_ITEM_Water_Borer.png]]\n[[Category:Image Redirects]]"
+
+    wiki = RenameWiki()
+    wiki.pages = {"File:ITEM Ice Borer.png": under,
+                  "File:ITEM Water Borer.png": "#REDIRECT [[File:ITEM_Ice_Borer.png]]\n[[Category:Image Redirects]]"}
+    cli.publish_batch(batch, ledger, None, [], reader=wiki)
+    out = capsys.readouterr().out
+    assert "[dry run] rename File:ITEM_Ice_Borer.png -> File:ITEM_Ice_Borer (Deployables).png" in out
+    assert "make it a file page" in out and "then redirect File:ITEM_Ice Borer.png -> File:T_ITEM_Water_Borer.png" in out
+    assert wiki.moves == [] and wiki.edits == []
+
+    assert cli.publish_batch(batch, ledger, wiki, []) == 0
+    assert wiki.moves == [("File:ITEM_Ice_Borer.png", "File:ITEM_Ice_Borer (Deployables).png", False)]
+    assert wiki.pages["File:ITEM Ice Borer (Deployables).png"] == (
+        "== Licensing ==\n{{License|game}}\n\n[[Category:Assets/2DArt/UI/Items/Item_Icons/Deployables]]")
+    assert wiki.pages["File:ITEM Ice Borer.png"].startswith("#REDIRECT [[File:T_ITEM_Water_Borer.png]]")
+    assert wiki.pages["File:ITEM Water Borer.png"].startswith("#REDIRECT [[File:ITEM_Ice_Borer (Deployables).png]]")
+    record = ledger.textures[BORER]
+    assert (record.wiki_file, record.rename_to) == ("ITEM_Ice_Borer (Deployables).png", None)
+    assert ledger.redirects == {"ITEM_Ice Borer.png": "T_ITEM_Water_Borer.png",
+                                "ITEM_Water Borer.png": "ITEM_Ice_Borer (Deployables).png"}
+
+
+def test_redirect_waits_when_the_file_under_it_could_not_move(tmp_path, monkeypatch):
+    import json
+
+    from assetsync import cli
+
+    ledger = borer_ledger()
+    renames = L.reserve_redirect_titles(ledger, ledger.redirects)
+    batch = tmp_path / "queue" / "r"
+    batch.mkdir(parents=True)
+    (batch / "plan.json").write_text(json.dumps({"build": "r", "version": None, "uploads": [], "new": [],
+                                                 "historical": [], "review": [], "renames": renames}))
+    plan = plan_redirects({}, dict(BORER_REDIRECT))
+    plan["create"][0]["after_move"] = True
+    (batch / "redirects.json").write_text(json.dumps(plan))
+    monkeypatch.setattr(cli, "redirects_to", lambda c, t: [])
+    monkeypatch.setattr(cli, "image_usage", lambda c, t: set())
+    wiki = RenameWiki()
+    wiki.page_exists = lambda title: True  # the folder name is taken: the move is blocked
+    wiki.pages = {"File:ITEM Ice Borer.png": "#REDIRECT [[File:T_ITEM_Water_Borer.png]]"}
+    review = []
+    cli.publish_batch(batch, ledger, wiki, review)
+    assert wiki.moves == [] and wiki.edits == []
+    assert ledger.textures[BORER].rename_to  # tried again next run
+    assert ledger.redirects["ITEM_Ice Borer.png"] == "T_ITEM_Water_Borer.png"  # unchanged
+    assert any("the name is taken" in line for line in review)

@@ -116,6 +116,12 @@ art lands below ~38 dB. `live` uploads every pixel change.
   file already on the wiki under the shared name is moved to its new name without a
   redirect, every redirect to it is re-pointed, and pages that link it directly are listed
   for review. Names stay once given.
+- **Redirect titles.** A texture named like another item's display-name redirect (texture
+  `ITEM_Ice_Borer` against the Ice Borer's `ITEM_Ice Borer.png` -> `T_ITEM_Water_Borer.png`)
+  gets `<name> (<folder>).png` too, because MediaWiki shows a file over a redirect. The
+  Redirects workflow (and the pipeline, for a new texture) moves a file already there to its
+  folder name, makes its page a normal file page, re-points redirects to it, and writes the
+  display-name redirect at the freed title.
 - **Rate limits.** Reads and downloads are paced (0.5 s), writes too (2 s); every API call
   sends `maxlag`, and HTTP 429 / `ratelimited` / `maxlag` answers are retried after the
   server's `Retry-After`.

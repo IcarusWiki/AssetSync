@@ -255,3 +255,13 @@ def test_uploads_older_than_the_ledger_are_seeded_without_a_download():
     result, fetched = run(L.Ledger(textures={f"{UI}/T_Old": record("T_Old.png")}), wiki,
                           pixels={"s": "p"}, trust=A.Trust(before="2026-11-01"))
     assert kinds(result) == {f"{UI}/T_Old": A.REENCODED} and fetched == ["s"]
+
+
+def test_file_uploaded_under_a_display_name_redirect_is_left_for_the_redirects_run():
+    ledger = L.Ledger(textures={f"{UI}/ITEM_Ice_Borer": record("ITEM_Ice_Borer.png", sha1="s")},
+                      redirects={"ITEM_Ice Borer.png": "T_ITEM_Water_Borer.png"})
+    wiki = FakeWiki(pages={"File:ITEM_Ice_Borer.png": "T_ITEM_Water_Borer.png"},
+                    files={"T_ITEM_Water_Borer.png": ("w", BOT)})
+    result, _ = run(ledger, wiki, fix=True)
+    assert kinds(result) == {f"{UI}/ITEM_Ice_Borer": A.UNDER_REDIRECT}
+    assert ledger.textures[f"{UI}/ITEM_Ice_Borer"].status == L.SYNCED and result.changed == 0

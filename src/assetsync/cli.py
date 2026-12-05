@@ -244,14 +244,36 @@ def cmd_finalize(args: argparse.Namespace) -> None:
 
 def cmd_redirects(args: argparse.Namespace) -> None:
     target = _target(args)
-    ledger = L.Ledger.load(target.ledger(REPO_ROOT))
+    ledger_dir = target.ledger(REPO_ROOT)
+    ledger = L.Ledger.load(ledger_dir)
     found = all_redirects(args.data_root, L.synced_textures(ledger), L.wiki_names(ledger))
-    plan = plan_redirects(ledger.redirects, found.wanted)
+    # A texture file under a redirect's title hides the redirect: move it to its folder name
+    # first (in this same batch), then write the redirect at the freed title.
+    renames = L.reserve_redirect_titles(ledger, {**ledger.redirects, **found.wanted})
+    if renames:
+        found = all_redirects(args.data_root, L.synced_textures(ledger), L.wiki_names(ledger))
+    freed = {L.title_key(r["redirect"]) for r in renames}
+    plan = plan_redirects({k: v for k, v in ledger.redirects.items() if L.title_key(k) not in freed}, found.wanted)
+    for item in plan["create"]:
+        if L.title_key(item["redirect"]) in freed:
+            item["after_move"] = True
     plan["conflicts"] = found.conflicts
     plan["skipped"] = found.skipped
     plan["review"] = new_reviews(found.review, ledger.redirect_review)
-    queue = target.queue(REPO_ROOT) / _build_label(args.build)
+    build = _build_label(args.build)
+    queue = target.queue(REPO_ROOT) / build
     _write_json(queue / "redirects.json", plan)
+    if renames:
+        _write_json(queue / "plan.json", {"build": build, "version": None, "uploads": [], "new": [],
+                                          "historical": [], "review": [], "renames": renames})
+        lines = ["## Files moved off display-name redirect titles", "",
+                 ("MediaWiki shows a file over a redirect, so each file moves to its folder name "
+                  "(no redirect left behind) and the display-name redirect takes its title."), ""]
+        lines += [f"- `File:{r['from']}` -> `File:{r['to']}`; then `File:{r['redirect']}` -> `File:{r['redirect_to']}`"
+                  for r in renames]
+        (queue / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        ledger.save(ledger_dir)
+        print(f"{len(renames)} texture files to move off display-name redirect titles")
     per_prefix: dict[str, int] = {}
     for name in found.wanted:
         prefix = name.split("_", 1)[0]
@@ -393,6 +415,7 @@ def publish_batch(
     # File names given up for a name clash: a redirect still aimed at one (or at the file it
     # moved to) no longer says which of the two images an editor meant, so the game data decides.
     clash_names: set[str] = set()
+    under_files: set[str] = set()  # display-name redirect titles whose file didn't move this run
     plan_path = batch / "plan.json"
     if plan_path.exists():
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
@@ -434,6 +457,8 @@ def publish_batch(
         # uploads below (which use the new names) land on it.
         renaming, blocked, failed = rename_clashing_files(plan, ledger, client, reader, review, changelog)
         clash_names |= {L.title_key(n) for r in plan.get("renames", []) for n in (r["from"], r["to"])}
+        under_files |= {L.title_key(r["redirect"]) for r in plan.get("renames", [])
+                        if r.get("redirect") and (rec := ledger.textures.get(r["texture"])) and rec.rename_to}
         failures += failed
         comparable = [
             {**i, "wiki_file": renaming.get(i["texture"], i["wiki_file"])}  # dry run: the file isn't moved yet
@@ -557,8 +582,13 @@ def publish_batch(
                 item = {**item, "previous": ledger.redirects[item["redirect"]]}
             purpose = REDIRECT_PURPOSE.get(item["redirect"].split("_", 1)[0])
             summary = "Automated display-name redirect" + (f" for {purpose}" if purpose else "")
+            if item.get("after_move") and not live:
+                continue  # previewed with the move above
             page = reader.fetch_page(title)
             current = redirect_target(page.text)
+            if item.get("after_move") and L.title_key(item["redirect"]) in under_files:
+                print(f"keep {title}: the file there didn't move; left for the next run")
+                continue
             if current and L.title_key(current) in clash_names:
                 item = {**item, "previous": current}
             decision = redirect_action(page.exists, current, item)
@@ -604,25 +634,35 @@ def rename_clashing_files(
             continue  # already done by an earlier batch, or re-planned since
         old, new = f"File:{item['from']}", f"File:{item['to']}"
         others = ", ".join(f"`{t}`" for t in item.get("others", []))
+        why = (f"to make way for the display-name redirect `File:{item['redirect']}`" if item.get("redirect")
+               else f"for the name clash with {others}")
         if reader.page_exists(new):
             blocked.add(item["texture"])
             review.append(review_line(item["texture"], item["to"], plan["build"],
-                                      f"can't move `{old}` here for the name clash with {others}: the name is taken"))
+                                      f"can't move `{old}` here {why}: the name is taken"))
             print(f"rename {old} -> {new}: the new name is taken; left for review")
             continue
         redirects = redirects_to(reader, old)
         via_redirects: set[str] = set()
         for redirect in redirects:
             via_redirects |= image_usage(reader, redirect)
-        direct = sorted(image_usage(reader, old) - via_redirects)
+        # Pages linking a display-name redirect's title meant the redirect, which takes it back.
+        direct = [] if item.get("redirect") else sorted(image_usage(reader, old) - via_redirects)
         prefix = "" if live else "[dry run] "
         folder = L.category_for(item["texture"])
-        print(f"{prefix}rename {old} -> {new} (no redirect; name clash with {others or 'another texture'})")
+        if item.get("redirect"):
+            print(f"{prefix}rename {old} -> {new} (no redirect; its title belongs to a display-name redirect)")
+        else:
+            print(f"{prefix}rename {old} -> {new} (no redirect; name clash with {others or 'another texture'})")
         for redirect in redirects:
             print(f"{prefix}  re-point {redirect} -> {new}")
+        if item.get("redirect"):
+            print(f"{prefix}  then redirect File:{item['redirect']} -> File:{item.get('redirect_to') or '?'}")
         if not live:
             before = reader.fetch_page(old).text
-            if keep_folder_category(before, folder) != before:
+            if redirect_target(before):
+                print(f"{prefix}  its page is a redirect: make it a file page (license, Category:{folder})")
+            elif keep_folder_category(before, folder) != before:
                 dropped = [c for c in folder_categories(before) if L.title_key(c) != L.title_key(folder)]
                 print(f"{prefix}  keep only Category:{folder}"
                       + (" (drop " + ", ".join(f"Category:{c}" for c in dropped) + ")" if dropped else ""))
@@ -632,8 +672,10 @@ def rename_clashing_files(
         if not live:
             pending[item["texture"]] = item["from"]
             continue
+        reason = (f"make way for the display-name redirect File:{item['redirect']}" if item.get("redirect")
+                  else f"name clash with {others}")
         try:
-            client.move_page(old, new, f"Asset sync: name clash with {others} - {changelog}", leave_redirect=False)
+            client.move_page(old, new, f"Asset sync: {reason} - {changelog}", leave_redirect=False)
         except MediaWikiError as exc:
             blocked.add(item["texture"])
             failed += 1
@@ -642,8 +684,11 @@ def rename_clashing_files(
         record.wiki_file, record.rename_to = item["to"], None
         try:  # the shared file may have been filed under both textures' folders
             page = client.fetch_page(new)
-            text = keep_folder_category(page.text, folder)
-            if page.exists and text != page.text:
+            if redirect_target(page.text):  # the file sat under a redirect's title: its text is that redirect
+                client.edit_page(new, new_file_page(folder),
+                                 f"Asset sync: file page for the moved file - {changelog}", nocreate=True)
+                print(f"  file page: license, Category:{folder}")
+            elif page.exists and (text := keep_folder_category(page.text, folder)) != page.text:
                 client.edit_page(new, text, f"Asset sync: keep only its own folder's category - {changelog}",
                                  nocreate=True)
                 print(f"  keep only Category:{folder}")
@@ -655,7 +700,8 @@ def rename_clashing_files(
             try:
                 page = client.fetch_page(redirect)
                 client.edit_page(redirect, retarget_redirect(page.text, item["to"]),
-                                 "Asset sync: file renamed for a name clash", nocreate=True)
+                                 "Asset sync: file renamed " + ("for a display-name redirect" if item.get("redirect")
+                                                                else "for a name clash"), nocreate=True)
                 repointed += 1
             except MediaWikiError as exc:
                 print(f"  FAILED to re-point {redirect}: {exc}")
@@ -663,9 +709,24 @@ def rename_clashing_files(
         for name, target in ledger.redirects.items():
             if L.title_key(target) == L.title_key(item["from"]):
                 ledger.redirects[name] = item["to"]
+        if item.get("redirect"):
+            # The title is free now: the display-name redirect takes it (whichever batch moved the file).
+            redirect, target = item["redirect"], item.get("redirect_to")
+            for name in [n for n in ledger.redirects if L.title_key(n) == L.title_key(redirect)]:
+                del ledger.redirects[name]  # if this write fails, the next Redirects run creates it
+            if target:
+                purpose = REDIRECT_PURPOSE.get(redirect.split("_", 1)[0])
+                try:
+                    client.edit_page(f"File:{redirect}", redirect_page(target),
+                                     "Automated display-name redirect" + (f" for {purpose}" if purpose else ""),
+                                     nocreate=False)
+                    ledger.redirects[redirect] = target
+                    print(f"  redirect File:{redirect} -> File:{target}")
+                except MediaWikiError as exc:
+                    print(f"  FAILED to write the redirect File:{redirect}: {exc}")
         review.append(review_line(
             item["texture"], item["to"], plan["build"],
-            f"renamed from `{old}` (name clash with {others}); {repointed} of {len(redirects)} redirects re-pointed",
+            f"renamed from `{old}` {why}; {repointed} of {len(redirects)} redirects re-pointed",
         ))
     return pending, blocked, failed
 

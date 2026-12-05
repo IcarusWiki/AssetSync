@@ -35,6 +35,7 @@ ROOT_CATEGORY = "Category:Assets/2DArt/UI"
 OK, SEEDED, REENCODED = "ok", "seeded", "re-encoded"
 EDITOR, OURS, MISSING, MOVED, NOT_CHECKED = "changed by an editor", "changed by us", "missing", "moved", "not checked"
 REMOVED_GONE = "removed, file deleted"
+UNDER_REDIRECT = "under a display-name redirect's title"
 # Redirect classes
 R_OK, R_MISSING, R_OURS, R_EDITOR, R_NOT_REDIRECT = (
     "ok", "missing", "points elsewhere (ours)", "points elsewhere (editor)", "no longer a redirect",
@@ -281,6 +282,7 @@ def audit(
     log(f"Checking {len(synced)} synced and {len(removed)} removed textures' files ({len(names)} files)")
     states = file_states(client, names)
     moved_to = redirect_targets(client, [f"File:{n}" for n, s in states.items() if s.redirect])
+    own_redirects = {L.title_key(r) for r in ledger.redirects}
     downloads = 0
     downloaded: dict[str, str] = {}
 
@@ -302,7 +304,12 @@ def audit(
             kind, detail = classify_file(record, state, trust, pixels)
         except MediaWikiError as exc:
             kind, detail = NOT_CHECKED, f"download failed: {exc}"
-        if kind == MOVED:
+        if kind == MOVED and L.title_key(record.wiki_file) in own_redirects:
+            # Uploaded over a display-name redirect: the next Redirects run moves the file to its
+            # folder name and the redirect takes the title back. Nothing to correct here.
+            kind = UNDER_REDIRECT
+            detail = f"the page redirects to File:{moved_to.get('File:' + record.wiki_file) or '?'}"
+        elif kind == MOVED:
             detail = f"moved on the wiki to File:{moved_to.get('File:' + record.wiki_file) or '?'}"
         result.files.append(Finding(kind, texture, record.wiki_file, detail))
         if fix and kind != NOT_CHECKED:
@@ -357,6 +364,7 @@ FILE_NOTES = {
     OURS: "the next pipeline run uploads the game image again",
     EDITOR: "kept; sent to review (`resolve --adopt` keeps it, `--upload` restores the game image)",
     MOVED: "sent to review",
+    UNDER_REDIRECT: "the next Redirects run moves each file to its folder name and restores the redirect",
     NOT_CHECKED: "run again to check these",
     REMOVED_GONE: "report only",
 }
