@@ -327,7 +327,8 @@ def cmd_audit(args: argparse.Namespace) -> None:
     ledger = L.Ledger.load(ledger_dir)
     login = bool(os.environ.get(target.username_env)) and bool(os.environ.get(target.password_env))
     client = target.client(login=login)  # a bot login gets higher query limits; reads only
-    trust = trusted_uploaders(client.username if login else None, before=args.trust_uploads_before)
+    trust = trusted_uploaders(client.username if login else None, before=args.trust_uploads_before,
+                              copies_kept=target.similar_db is not None)
     print(f"Target: {target.label}, ledger {target.ledger_dir}/; "
           f"trusted: the bot's AssetSync edits, plus {len(trust.extra)} listed accounts")
     result = audit(ledger, client, trust=trust, fix=args.fix, max_downloads=args.max_downloads)
