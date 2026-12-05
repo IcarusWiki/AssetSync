@@ -51,11 +51,12 @@ jobs:
               if not busy and not any(plan.parent.glob("plan.json")):
                   shutil.rmtree(plan.parent)
           EOF
-      - name: Commit queue
+      - name: Commit queue and ledger
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add -A queue
+          # The ledger records planned file moves (rename_to), which publish carries out.
+          git add -A queue ledger
           if ! git diff --cached --quiet; then
             git commit -m "Queue display-name redirects ($(date -u +%Y-%m-%d))"
             # The Data finalizer may have pushed to main meanwhile (2026-11-20 push was rejected).
