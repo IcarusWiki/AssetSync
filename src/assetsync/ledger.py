@@ -35,6 +35,8 @@ class TextureRecord:
     review_reason: str | None = None  # why a human has to decide; None = upload automatically
     # The wiki file is about to be moved here (name clash); publish moves it and clears this.
     rename_to: str | None = None
+    # SHA1 of the wiki file AssetSync uploaded or last verified (the ledger audit compares it).
+    wiki_sha1: str | None = None
 
 
 @dataclass
@@ -67,7 +69,7 @@ class Ledger:
 
         def record(r: TextureRecord) -> dict:
             data = asdict(r)
-            for optional in ("review_reason", "rename_to"):
+            for optional in ("review_reason", "rename_to", "wiki_sha1"):
                 if data[optional] is None:
                     del data[optional]  # keep the 7,800-row file free of always-empty fields
             return data

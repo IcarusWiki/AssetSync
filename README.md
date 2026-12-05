@@ -55,8 +55,15 @@ New file pages use `== Licensing ==`, `{{License|game}}` and `[[Category:Assets/
 ## Setup (repo admins)
 
 - Org secrets: `WIKIGG_BOT_USERNAME`, `WIKIGG_BOT_APP_PASSWORD` (a `Special:BotPasswords` login for the bot account,
-  with grants for high-volume editing, editing, creating pages, and uploading/replacing files).
+  with grants for high-volume editing, creating, editing and moving pages, and uploading, replacing and moving
+  files). The bot also needs `suppressredirect` (renames leave no redirect). The **Check wiki login** workflow
+  lists what the account can do on either wiki.
+- For the test wiki: `ICARUS_TEST_WIKI_URL`, `ICARUS_TEST_HTTP_USERNAME`, `ICARUS_TEST_HTTP_PASSWORD`.
+- Optional: `ASSETSYNC_TRUSTED_UPLOADERS`, comma-separated accounts whose uploads count as AssetSync's own in
+  the ledger audit (besides the bot it logs in as), e.g. an account that did the original bulk upload.
 - Environment `wiki-live` with required reviewers.
+- Actions may open pull requests (Settings → Actions → General → "Allow GitHub Actions to create and approve
+  pull requests"); the ledger audit's fix option needs it.
 - In IcarusWiki/Data: a processor for `pakchunk0_s20`, an `assetsync` consumer finalizer, and `AssetSync` in the
   consumer dispatch list.
 
@@ -112,3 +119,31 @@ art lands below ~38 dB. `live` uploads every pixel change.
 - **Rate limits.** Reads and downloads are paced (0.5 s), writes too (2 s); every API call
   sends `maxlag`, and HTTP 429 / `ratelimited` / `maxlag` answers are retried after the
   server's `Retry-After`.
+
+### Ledger audit
+
+Over time the ledger and a wiki can drift apart (editors' changes, our own bugs). The **Ledger audit**
+workflow (manual; pick `live` or `test`) checks the ledger against the wiki without editing it:
+`python -m assetsync audit [--fix] [--report audit.md] [--max-downloads N]`.
+
+Files are compared by SHA1, which the API returns for 50 files per request, so a file is only downloaded
+when its SHA1 is unknown or changed. The ledger records the SHA1 of every file publish uploads. The first
+audit records the SHA1 of files it can vouch for without downloading them: AssetSync's own uploads
+(the bot account with an AssetSync edit summary; the account is shared with other tools), accounts in
+`ASSETSYNC_TRUSTED_UPLOADERS`, and files last uploaded before `--trust-uploads-before` (the one-time
+reconcile of 2026-10-17 measured those). The rest are downloaded once; later audits take minutes.
+
+| Finding | With fix |
+|---|---|
+| File missing | The next pipeline run uploads the game image |
+| File changed, last uploaded by the bot | The next pipeline run uploads the game image again |
+| File changed, uploaded by an editor | Kept, never overwritten automatically: the texture goes to review (`resolve --adopt` keeps the editor's image, `resolve --upload` restores the game's) |
+| File page now a redirect (moved on the wiki) | Review |
+| Same pixels, new file (re-encoded) | SHA1 recorded |
+| Redirect missing | The next Redirects run creates it |
+| Redirect points elsewhere, last edited by the bot | The next Redirects run points it back |
+| Redirect points elsewhere, edited by an editor | Kept (report only) |
+| Files in `Category:Assets/2DArt/UI` that the ledger doesn't know | Report only |
+
+With **fix** ticked, the workflow opens a PR with the ledger corrections; merging it is the decision to
+repair. Page text (categories, license, historical notices) isn't part of the audit.

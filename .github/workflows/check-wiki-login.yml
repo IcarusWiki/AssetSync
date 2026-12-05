@@ -5,6 +5,12 @@ name: Check wiki login
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Which wiki
+        type: choice
+        options: [live, test]
+        default: live
 
 permissions:
   contents: read
@@ -21,22 +27,27 @@ jobs:
       - run: pip install .
       - name: Log in and report rights
         env:
+          ASSETSYNC_TARGET: ${{ inputs.target }}
           WIKIGG_USERNAME: ${{ secrets.WIKIGG_BOT_USERNAME }}
           WIKIGG_APP_PASSWORD: ${{ secrets.WIKIGG_BOT_APP_PASSWORD }}
+          ICARUS_TEST_WIKI_URL: ${{ secrets.ICARUS_TEST_WIKI_URL }}
+          ICARUS_TEST_HTTP_USERNAME: ${{ secrets.ICARUS_TEST_HTTP_USERNAME }}
+          ICARUS_TEST_HTTP_PASSWORD: ${{ secrets.ICARUS_TEST_HTTP_PASSWORD }}
         run: |
           python - <<'EOF'
-          import os, sys
-          from assetsync.cli import API_URL, USER_AGENT
-          from assetsync.wiki import MediaWikiClient
+          import sys
+          from assetsync.targets import TARGETS, default_target_name
 
-          client = MediaWikiClient(API_URL, user_agent=USER_AGENT,
-                                   username=os.environ["WIKIGG_USERNAME"],
-                                   password=os.environ["WIKIGG_APP_PASSWORD"])
-          client.login()
+          target = TARGETS[default_target_name()]
+          client = target.client(login=True)
           info = client.request({"action": "query", "meta": "userinfo",
                                  "uiprop": "groups|rights|ratelimits"}, post=False)["query"]["userinfo"]
           rights = set(info.get("rights", []))
-          needed = ["edit", "createpage", "upload", "reupload", "reupload-own", "bot"]
+          # upload/reupload: textures; move/movefile/suppressredirect: name-clash renames and
+          # category renames, which leave no redirect behind.
+          needed = ["edit", "createpage", "upload", "reupload", "reupload-own", "bot",
+                    "move", "movefile", "suppressredirect"]
+          print(f"Wiki: {target.name}")
           print(f"Logged in as: {info['name']}")
           print(f"Groups: {', '.join(info.get('groups', []))}")
           for right in needed:
