@@ -94,6 +94,66 @@ def test_new_texture_is_uploaded_and_removed_goes_to_historical():
     assert plan["uploads"] == []
 
 
+def _many_synced(n, folder="Assets/2DArt/UI/Talents/Companion"):
+    return {f"{folder}/T_TALENT_{i}": L.TextureRecord(
+        pak_sha1=f"p{i}", pixel_sha256=f"x{i}", wiki_file=f"T_TALENT_{i}.png", wiki_pixel_sha256=f"x{i}",
+        status=L.SYNCED) for i in range(n)}
+
+
+def test_mass_removal_is_held_not_marked_historical():
+    # Build 27305688: hundreds of textures moved to a pak AssetSync didn't scan.
+    textures = _many_synced(L.MAX_REMOVALS + 1)
+    ledger = L.Ledger(textures=dict(textures))
+    plan = L.plan_update(ledger, {}, L.diff(ledger, {}), {}, build="200", version="V3.0.40.1")
+    assert plan["historical"] == []
+    assert len(plan["held_removals"]) == L.MAX_REMOVALS + 1
+    assert all(r.status == L.SYNCED and r.removed_in is None for r in ledger.textures.values())
+    # Back in the next scan, unchanged: nothing to do and nothing was lost.
+    scanned = {t: r.pak_sha1 for t, r in textures.items()}
+    again = L.plan_update(ledger, scanned, L.diff(ledger, scanned), {}, build="201", version=None)
+    assert again["held_removals"] == [] and again["uploads"] == [] and again["unchanged"] == len(textures)
+
+
+def test_removals_up_to_the_limit_still_go_to_historical():
+    ledger = L.Ledger(textures=_many_synced(L.MAX_REMOVALS))
+    plan = L.plan_update(ledger, {}, L.diff(ledger, {}), {}, build="200", version=None)
+    assert len(plan["historical"]) == L.MAX_REMOVALS and plan["held_removals"] == []
+
+
+def test_mass_removal_applies_without_a_limit():
+    ledger = L.Ledger(textures=_many_synced(L.MAX_REMOVALS + 5))
+    plan = L.plan_update(ledger, {}, L.diff(ledger, {}), {}, build="200", version=None, max_removals=None)
+    assert len(plan["historical"]) == L.MAX_REMOVALS + 5 and plan["held_removals"] == []
+    assert all(r.status == L.REMOVED for r in ledger.textures.values())
+
+
+def test_accept_removals_lifts_the_limit_for_that_build_once(tmp_path, monkeypatch, capsys):
+    from assetsync import cli
+    monkeypatch.setattr(cli, "REPO_ROOT", tmp_path)
+    ledger_dir = cli.TARGETS["live"].ledger(tmp_path)
+    L.Ledger(textures=_many_synced(L.MAX_REMOVALS + 3)).save(ledger_dir)
+    partials = tmp_path / "partials" / "pak-a"
+    partials.mkdir(parents=True)
+    (partials / "scan.json").write_text("{}")
+    run = ["finalize", "--target", "live", "--partials-dir", str(partials.parent), "--build", "300",
+           "--version", "V3.0.40.1"]
+
+    cli.main(run)
+    assert all(r.status == L.SYNCED for r in L.Ledger.load(ledger_dir).textures.values())
+    report = (cli.TARGETS["live"].queue(tmp_path) / "300" / "REPORT.md").read_text(encoding="utf-8")
+    assert "accept-removals --build 300" in report and "`Assets/2DArt/UI/Talents/Companion` | 23" in report
+
+    cli.main(["accept-removals", "--target", "live", "--build", "999"])  # another build: no effect
+    cli.main(run)
+    assert all(r.status == L.SYNCED for r in L.Ledger.load(ledger_dir).textures.values())
+
+    cli.main(["accept-removals", "--target", "live", "--build", "300"])
+    cli.main(run)
+    after = L.Ledger.load(ledger_dir)
+    assert all(r.status == L.REMOVED for r in after.textures.values())
+    assert L.ACCEPT_REMOVALS_KEY not in after.state
+
+
 def test_ledger_round_trip(tmp_path):
     ledger = L.Ledger(textures={GUN: synced("p1", "x1")}, redirects={"ITEM_A.png": "ITEM_B.png"})
     ledger.save(tmp_path)

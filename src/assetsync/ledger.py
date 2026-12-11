@@ -194,6 +194,14 @@ def _carry_over_moves(ledger: Ledger, changes: Changes) -> dict[str, str]:
 
 EXISTS_REASON = "already exists on the wiki"  # cli.BLOCKING_WARNINGS["exists"]
 
+# More removals than this in one run are held instead of applied. Real updates have removed
+# 2 textures at a time so far. Hundreds at once means the scan missed them: build 27305688
+# (2026-12-11) moved 660 UI assets from pak s20 to s21, which wasn't processed, and 515
+# textures would have been marked historical. A human confirms a real mass removal with
+# `assetsync accept-removals --build <id>`.
+MAX_REMOVALS = 20
+ACCEPT_REMOVALS_KEY = "accept_removals"  # ledger.state: the build whose removals were confirmed
+
 
 def _removed_files(ledger: Ledger) -> dict[str, tuple[str, TextureRecord]]:
     """{wiki title key: (texture, copy of its record)} for removed textures that own a wiki file.
@@ -328,6 +336,7 @@ def plan_update(
     build: str,
     version: str | None,
     not_textures: set[str] | frozenset[str] = frozenset(),
+    max_removals: int | None = MAX_REMOVALS,
 ) -> dict:
     """Apply a scan to the ledger and return the publish plan.
 
@@ -338,8 +347,11 @@ def plan_update(
     New textures go to ``new`` and are uploaded unless the wiki already has a file by that
     name (checked at publish time). Two textures that would share a wiki file name go to
     ``review`` instead.
+
+    If more than ``max_removals`` textures left the game (None: no limit), none of them is
+    marked removed: their records stay as they are and they are listed in ``held_removals``.
     """
-    hash_only, historical, ignored_new = [], [], []
+    hash_only, historical, ignored_new, held = [], [], [], []
     removed_files = _removed_files(ledger)
     for texture in changes.ignored:
         ledger.textures[texture].pak_sha1 = scanned[texture]
@@ -369,9 +381,10 @@ def plan_update(
         if not_texture:
             ignored_new.append(texture)
     moved = _carry_over_moves(ledger, changes)
-    for texture in changes.removed:
-        if texture in moved:
-            continue
+    removed = [t for t in changes.removed if t not in moved]
+    if max_removals is not None and len(removed) > max_removals:
+        held, removed = removed, []
+    for texture in removed:
         record = ledger.textures[texture]
         record.status = REMOVED
         record.removed_in = version or build
@@ -433,6 +446,8 @@ def plan_update(
         "uploads": [entry(t) for t in uploads],
         "new": [entry(t) for t in new],
         "historical": [entry(t) for t in historical],
+        "held_removals": [entry(t) for t in held],
+        "max_removals": max_removals,
         "renames": renames,
         "revived": [{**entry, "category": category_for(entry["texture"]),
                      "previous_category": category_for(entry["previous"]),
