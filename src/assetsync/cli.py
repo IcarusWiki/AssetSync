@@ -221,9 +221,19 @@ def cmd_finalize(args: argparse.Namespace) -> None:
         version = latest_changelog_version(target.client(login=False))
 
     changes = L.diff(ledger, scanned)
+    accepted = ledger.state.get(L.ACCEPT_REMOVALS_KEY) == build
     plan = L.plan_update(
-        ledger, scanned, changes, pixels, build=build, version=version, not_textures=partials.not_textures
+        ledger, scanned, changes, pixels, build=build, version=version, not_textures=partials.not_textures,
+        max_removals=None if accepted else L.MAX_REMOVALS,
     )
+    if accepted:
+        del ledger.state[L.ACCEPT_REMOVALS_KEY]  # one build only
+        print(f"Removals for build {build} were confirmed with accept-removals: no limit applied.")
+    if plan["held_removals"]:
+        print(
+            f"::warning::{len(plan['held_removals'])} textures are missing from the scan, more than "
+            f"{L.MAX_REMOVALS} at once: held, not marked historical. See the queue's REPORT.md."
+        )
 
     queue = target.queue(REPO_ROOT) / build
     for item in plan["uploads"] + plan["new"]:
@@ -238,7 +248,8 @@ def cmd_finalize(args: argparse.Namespace) -> None:
     ledger.save(ledger_dir)
     print(
         f"Queued build {build}: {len(plan['uploads'])} uploads, {len(plan['new'])} new, "
-        f"{len(plan['historical'])} removed, {len(plan['review'])} for review, "
+        f"{len(plan['historical'])} removed, {len(plan['held_removals'])} removals held, "
+        f"{len(plan['review'])} for review, "
         f"{len(plan['hash_only'])} re-cooked without pixel changes"
     )
 
@@ -378,6 +389,18 @@ def current_sha1(target: Target, name: str) -> str | None:
     except (MediaWikiError, OSError) as exc:
         print(f"  (couldn't read File:{name}'s SHA1 from the wiki: {exc}; the next audit records it)")
         return None
+
+
+def cmd_accept_removals(args: argparse.Namespace) -> None:
+    """Confirm that a build really removed more textures than finalize applies on its own."""
+    ledger_dir = _target(args).ledger(REPO_ROOT)
+    ledger = L.Ledger.load(ledger_dir)
+    ledger.state[L.ACCEPT_REMOVALS_KEY] = args.build
+    ledger.save(ledger_dir)
+    print(
+        f"The next finalize of build {args.build} marks every missing texture removed (no limit). "
+        "Commit and push the ledger, then run the Data pipeline for that build again."
+    )
 
 
 def cmd_resolve(args: argparse.Namespace) -> None:
@@ -599,6 +622,12 @@ def publish_batch(
         for item in plan["review"] + plan.get("name_conflicts", []):
             reason = item.get("reason") or "shares its wiki file name with another synced texture"
             review.append(review_line(item["texture"], item["wiki_file"], plan["build"], reason))
+        if plan.get("held_removals"):
+            review.append(
+                f"- [ ] {len(plan['held_removals'])} textures are missing from the scan and were NOT marked "
+                f"historical (more than {plan.get('max_removals')} at once; probably moved to another pak). "
+                f"See `queue/{plan['build']}/REPORT.md` in the commit that queued it (build {plan['build']})"
+            )
 
     redirects_path = batch / "redirects.json"
     if redirects_path.exists():
@@ -903,6 +932,7 @@ def render_report(plan: dict) -> str:
         f"| **Uploads** (pixels changed) | {len(plan['uploads'])} |",
         f"| **New textures** (uploaded unless the name is taken on the wiki) | {len(plan.get('new', []))} |",
         f"| Removed from game (mark historical) | {len(plan['historical'])} |",
+        f"| **Missing from the scan, held** (not marked historical) | {len(plan.get('held_removals', []))} |",
         f"| Moved in the game (same wiki file, no action) | {len(plan.get('moved', []))} |",
         f"| Back after removal (uploaded over the historical file) | {len(plan.get('revived', []))} |",
         f"| Renamed for a name clash (file moved, redirects re-pointed) | {len(plan.get('renames', []))} |",
@@ -911,6 +941,31 @@ def render_report(plan: dict) -> str:
         f"| Ignored assets re-cooked (not exported) | {plan.get('ignored_recooked', 0)} |",
         "",
     ]
+    if plan.get("held_removals"):
+        held = plan["held_removals"]
+        folders: dict[str, int] = {}
+        for item in held:
+            folders[item["category"]] = folders.get(item["category"], 0) + 1
+        lines += [
+            "## Missing from the scan, held",
+            "",
+            (
+                f"{len(held)} textures are missing from this build's scan, more than the "
+                f"{plan.get('max_removals')} that are marked historical without asking. Usually that means "
+                "they moved to a pak the Data pipeline doesn't run AssetSync on "
+                "(`.github/icarus-pak-processors.yml`, rule `asset-sync`). Find their pak with "
+                "`tools/pak_manifest.py` on the new build and add it to the rule."
+            ),
+            "",
+            (
+                f"If they really are gone: `python -m assetsync accept-removals --build {plan['build']}`, "
+                "commit and push the ledger, then run the Data pipeline again."
+            ),
+            "",
+            "| Folder | Missing |",
+            "|---|---|",
+        ]
+        lines += [f"| `{folder}` | {n} |" for folder, n in sorted(folders.items())] + [""]
     sections = (("Uploads", "uploads"), ("New textures", "new"), ("Removed", "historical"),
                 ("For review", "review"), ("Name conflicts (not uploaded)", "name_conflicts"))
     for title, key in sections:
@@ -972,6 +1027,11 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--live", action="store_true", help="Edit the wiki (default is a dry run)")
     p.add_argument("--review-out", type=Path, help="Write the review checklist here (for a GitHub issue)")
     p.set_defaults(func=cmd_publish)
+
+    p = sub.add_parser("accept-removals", parents=[common],
+                       help=f"Confirm a build that removed more than {L.MAX_REMOVALS} textures at once")
+    p.add_argument("--build", required=True, help="The Steam build id from the held REPORT.md")
+    p.set_defaults(func=cmd_accept_removals)
 
     p = sub.add_parser("resolve", parents=[common], help="Decide what happens to a texture in review")
     p.add_argument("texture", help="e.g. Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Farmer")
