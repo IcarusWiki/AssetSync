@@ -1,0 +1,608 @@
+{
+ "create": [
+  {
+   "redirect": "ITEM_Basic Black Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Black.png"
+  },
+  {
+   "redirect": "ITEM_Basic Blue Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Basic_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Basic Blue Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Basic Brown Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Brown.png"
+  },
+  {
+   "redirect": "ITEM_Basic Cyan Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Cyan.png"
+  },
+  {
+   "redirect": "ITEM_Basic Green Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Basic_Green.png"
+  },
+  {
+   "redirect": "ITEM_Basic Green Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Green.png"
+  },
+  {
+   "redirect": "ITEM_Basic Pink Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Pink.png"
+  },
+  {
+   "redirect": "ITEM_Basic Red Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Basic_Red.png"
+  },
+  {
+   "redirect": "ITEM_Basic Red Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_Red.png"
+  },
+  {
+   "redirect": "ITEM_Basic White Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Basic_White.png"
+  },
+  {
+   "redirect": "ITEM_Basic White Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Basic_White.png"
+  },
+  {
+   "redirect": "ITEM_Birdhouse.png",
+   "target": "T_ITEM_Birdhouse.png"
+  },
+  {
+   "redirect": "ITEM_Black Long-Haired Bunny Trophy.png",
+   "target": "T_ITEM_Bunny_Trophy_A2.png"
+  },
+  {
+   "redirect": "ITEM_Black Long-Haired Bunny Vestige.png",
+   "target": "T_ITEM_Head_Tame_Bunny_A2.png"
+  },
+  {
+   "redirect": "ITEM_Blue Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A2.png"
+  },
+  {
+   "redirect": "ITEM_Blue Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A2.png"
+  },
+  {
+   "redirect": "ITEM_Brown Fox Trophy.png",
+   "target": "T_ITEM_Fox_Trophy_C.png"
+  },
+  {
+   "redirect": "ITEM_Brown Fox Vestige.png",
+   "target": "T_ITEM_Head_Tame_Fox_C.png"
+  },
+  {
+   "redirect": "ITEM_Brown Tortoise Trophy.png",
+   "target": "T_ITEM_Tortoise_Trophy_A1.png"
+  },
+  {
+   "redirect": "ITEM_Brown Tortoise Vestige.png",
+   "target": "T_ITEM_Tortoise_Head_A1.png"
+  },
+  {
+   "redirect": "ITEM_Butterfly Hutch.png",
+   "target": "T_ITEM_Butterfly_Hutch.png"
+  },
+  {
+   "redirect": "ITEM_Cactus Terrarium.png",
+   "target": "T_ITEM_Terrarium_B.png"
+  },
+  {
+   "redirect": "ITEM_Chain-Link Floor.png",
+   "target": "T_ITEM_Chain_Link_Floor_0.png"
+  },
+  {
+   "redirect": "ITEM_Chain-Link Ramp.png",
+   "target": "T_ITEM_Chain_Link_Ramp_0.png"
+  },
+  {
+   "redirect": "ITEM_Chain-Link Wall.png",
+   "target": "T_ITEM_Chain_Link_Wall_0.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Black Long-Haired Bunny.png",
+   "target": "T_ITEM_Workshop_Tame_Bunny_A2.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Blue Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A2.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Brown Fox.png",
+   "target": "T_ITEM_Workshop_Tame_Fox_C.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Brown Tortoise.png",
+   "target": "T_ITEM_Workshop_Tortoise_A1.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Ghost Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A9.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Green Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A3.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Green Tortoise.png",
+   "target": "T_ITEM_Workshop_Tortoise_A4.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Grey Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A4.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Mottled Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A8.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Orange Tortoise.png",
+   "target": "T_ITEM_Workshop_Tortoise_A3.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Red Fox.png",
+   "target": "T_ITEM_Workshop_Tame_Fox_A.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Red Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A5.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Spotted Bunny.png",
+   "target": "T_ITEM_Workshop_Tame_Bunny_B1.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Spotted Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A1.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Spotted Tortoise.png",
+   "target": "T_ITEM_Workshop_Tortoise_A2.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Striped Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A6.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen White Fox.png",
+   "target": "T_ITEM_Workshop_Tame_Fox_B.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen White Long-Haired Bunny.png",
+   "target": "T_ITEM_Workshop_Tame_Bunny_A1.png"
+  },
+  {
+   "redirect": "ITEM_Cryogenically Frozen Yellow Lizard.png",
+   "target": "T_ITEM_Workshop_Lizard_A7.png"
+  },
+  {
+   "redirect": "ITEM_Faux Arctic Boulder.png",
+   "target": "T_ITEM_Faux_Rock_ArcticE.png"
+  },
+  {
+   "redirect": "ITEM_Faux Desert Boulder.png",
+   "target": "T_ITEM_Faux_Rock_DesertA.png"
+  },
+  {
+   "redirect": "ITEM_Faux Forest Boulder.png",
+   "target": "T_ITEM_Faux_Rock_ForestA.png"
+  },
+  {
+   "redirect": "ITEM_Faux Log.png",
+   "target": "T_ITEM_Faux_Log_A.png"
+  },
+  {
+   "redirect": "ITEM_Faux Swamp Boulder.png",
+   "target": "T_ITEM_Faux_Rock_MossyB.png"
+  },
+  {
+   "redirect": "ITEM_Faux Volcanic Boulder.png",
+   "target": "T_ITEM_Faux_Rock_VolcanicA.png"
+  },
+  {
+   "redirect": "ITEM_Fish Pond.png",
+   "target": "T_ITEM_Fish_Pond_Small.png"
+  },
+  {
+   "redirect": "ITEM_Fortified Glass Floor.png",
+   "target": "T_ITEM_Heavy_Glass_Floor_0.png"
+  },
+  {
+   "redirect": "ITEM_Fortified Glass Ramp.png",
+   "target": "T_ITEM_Heavy_Glass_Ramp_0.png"
+  },
+  {
+   "redirect": "ITEM_Fortified Glass Wall.png",
+   "target": "T_ITEM_Heavy_Glass_Wall_0.png"
+  },
+  {
+   "redirect": "ITEM_Garden Waterfall.png",
+   "target": "T_ITEM_Garden_Waterfall.png"
+  },
+  {
+   "redirect": "ITEM_Ghost Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A9.png"
+  },
+  {
+   "redirect": "ITEM_Ghost Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A9.png"
+  },
+  {
+   "redirect": "ITEM_Green Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A3.png"
+  },
+  {
+   "redirect": "ITEM_Green Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A3.png"
+  },
+  {
+   "redirect": "ITEM_Green Tortoise Trophy.png",
+   "target": "T_ITEM_Tortoise_Trophy_A4.png"
+  },
+  {
+   "redirect": "ITEM_Green Tortoise Vestige.png",
+   "target": "T_ITEM_Tortoise_Head_A4.png"
+  },
+  {
+   "redirect": "ITEM_Grey Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A4.png"
+  },
+  {
+   "redirect": "ITEM_Grey Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A4.png"
+  },
+  {
+   "redirect": "ITEM_Large Fish Pond.png",
+   "target": "T_ITEM_Fish_Pond_Large.png"
+  },
+  {
+   "redirect": "ITEM_Leaf Terrarium.png",
+   "target": "T_ITEM_Terrarium_A.png"
+  },
+  {
+   "redirect": "ITEM_Lizard Carcass.png",
+   "target": "T_ITEM_AnimalCarcass_Tame_Lizard_A.png"
+  },
+  {
+   "redirect": "ITEM_Long-Haired Bunny Carcass.png",
+   "target": "T_ITEM_AnimalCarcass_Tame_Bunny_A.png"
+  },
+  {
+   "redirect": "ITEM_Mottled Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A8.png"
+  },
+  {
+   "redirect": "ITEM_Mottled Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A8.png"
+  },
+  {
+   "redirect": "ITEM_Orange Tortoise Trophy.png",
+   "target": "T_ITEM_Tortoise_Trophy_A3.png"
+  },
+  {
+   "redirect": "ITEM_Orange Tortoise Vestige.png",
+   "target": "T_ITEM_Tortoise_Head_A3.png"
+  },
+  {
+   "redirect": "ITEM_Paint Brush.png",
+   "target": "T_ITEM_Paint_Brush.png"
+  },
+  {
+   "redirect": "ITEM_Paisley Blue Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern1_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Paisley Green Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern1_Green.png"
+  },
+  {
+   "redirect": "ITEM_Paisley Red Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern1_Red.png"
+  },
+  {
+   "redirect": "ITEM_Paisley White Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern1_White.png"
+  },
+  {
+   "redirect": "ITEM_Red Fox Carcass.png",
+   "target": "T_ITEM_AnimalCarcass_Tame_Fox_A.png"
+  },
+  {
+   "redirect": "ITEM_Red Fox Trophy.png",
+   "target": "T_ITEM_Fox_Trophy_A.png"
+  },
+  {
+   "redirect": "ITEM_Red Fox Vestige.png",
+   "target": "T_ITEM_Head_Tame_Fox_A.png"
+  },
+  {
+   "redirect": "ITEM_Red Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A5.png"
+  },
+  {
+   "redirect": "ITEM_Red Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A5.png"
+  },
+  {
+   "redirect": "ITEM_Rock Terrarium.png",
+   "target": "T_ITEM_Terrarium_C.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Bunny Carcass.png",
+   "target": "T_ITEM_AnimalCarcass_Tame_Bunny_B.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Bunny Trophy.png",
+   "target": "T_ITEM_Bunny_Trophy_B1.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Bunny Vestige.png",
+   "target": "T_ITEM_Head_Tame_Bunny_B1.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A1.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A1.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Tortoise Trophy.png",
+   "target": "T_ITEM_Tortoise_Trophy_A3.png"
+  },
+  {
+   "redirect": "ITEM_Spotted Tortoise Vestige.png",
+   "target": "T_ITEM_Tortoise_Head_A2.png"
+  },
+  {
+   "redirect": "ITEM_Striped Blue Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern3_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Striped Green Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern3_Green.png"
+  },
+  {
+   "redirect": "ITEM_Striped Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A6.png"
+  },
+  {
+   "redirect": "ITEM_Striped Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A6.png"
+  },
+  {
+   "redirect": "ITEM_Striped Red Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern3_Red.png"
+  },
+  {
+   "redirect": "ITEM_Striped White Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern3_White.png"
+  },
+  {
+   "redirect": "ITEM_Studded Black & Gold Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Black_Gold.png"
+  },
+  {
+   "redirect": "ITEM_Studded Black & Silver Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Black_Silver.png"
+  },
+  {
+   "redirect": "ITEM_Studded Black Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Black_Black.png"
+  },
+  {
+   "redirect": "ITEM_Studded Brown & Black Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Brown_Black.png"
+  },
+  {
+   "redirect": "ITEM_Studded Brown & Gold Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Brown_Gold.png"
+  },
+  {
+   "redirect": "ITEM_Studded Brown & Silver Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Brown_Silver.png"
+  },
+  {
+   "redirect": "ITEM_Studded Pink & Black Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Pink_Black.png"
+  },
+  {
+   "redirect": "ITEM_Studded Pink & Gold Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Pink_Gold.png"
+  },
+  {
+   "redirect": "ITEM_Studded Pink & Silver Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_Pink_Silver.png"
+  },
+  {
+   "redirect": "ITEM_Studded White & Black Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_White_Black.png"
+  },
+  {
+   "redirect": "ITEM_Studded White & Gold Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_White_Gold.png"
+  },
+  {
+   "redirect": "ITEM_Studded White & Silver Pet Collar.png",
+   "target": "T_ITEM_Pet_Collar_Studded_White_Silver.png"
+  },
+  {
+   "redirect": "ITEM_Tortoise Carcass.png",
+   "target": "T_ITEM_AnimalCarcass_Tame_Tortoise_A.png"
+  },
+  {
+   "redirect": "ITEM_Tribal Blue Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern2_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Tribal Green Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern2_Green.png"
+  },
+  {
+   "redirect": "ITEM_Tribal Red Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern2_Red.png"
+  },
+  {
+   "redirect": "ITEM_Tribal White Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern2_White.png"
+  },
+  {
+   "redirect": "ITEM_Wavy Blue Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern4_Blue.png"
+  },
+  {
+   "redirect": "ITEM_Wavy Green Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern4_Green.png"
+  },
+  {
+   "redirect": "ITEM_Wavy Red Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern4_Red.png"
+  },
+  {
+   "redirect": "ITEM_Wavy White Pet Bandana.png",
+   "target": "T_ITEM_Pet_Bandana_Pattern4_White.png"
+  },
+  {
+   "redirect": "ITEM_White Fox Trophy.png",
+   "target": "T_ITEM_Fox_Trophy_B.png"
+  },
+  {
+   "redirect": "ITEM_White Fox Vestige.png",
+   "target": "T_ITEM_Head_Tame_Fox_B.png"
+  },
+  {
+   "redirect": "ITEM_White Long-Haired Bunny Trophy.png",
+   "target": "T_ITEM_Bunny_Trophy_A1.png"
+  },
+  {
+   "redirect": "ITEM_White Long-Haired Bunny Vestige.png",
+   "target": "T_ITEM_Head_Tame_Bunny_A1.png"
+  },
+  {
+   "redirect": "ITEM_Yellow Lizard Trophy.png",
+   "target": "T_ITEM_Lizard_Trophy_A7.png"
+  },
+  {
+   "redirect": "ITEM_Yellow Lizard Vestige.png",
+   "target": "T_ITEM_Lizard_Head_A7.png"
+  }
+ ],
+ "retarget": [],
+ "conflicts": {
+  "ITEM_Clipboard.png": [
+   "T_ITEM_Prop_Clipboard_A.png",
+   "T_ITEM_Prop_Clipboard_G.png"
+  ],
+  "ITEM_Concrete Furnace.png": [
+   "ITEM_Concrete_Furnace_V2.png",
+   "ITEM_Kit_Concrete_Furnace.png"
+  ],
+  "ITEM_Cooking Station.png": [
+   "ITEM_Cooking_Station (Deployables).png",
+   "ITEM_Cooking_Station_V2.png"
+  ],
+  "ITEM_Device Component.png": [
+   "ITEM_FactionMission_Tech1.png",
+   "ITEM_FactionMission_Tech2.png",
+   "ITEM_FactionMission_Tech3.png"
+  ],
+  "ITEM_Electric Dehumidifier.png": [
+   "ITEM_Electric_Dehumidifier (Deployables).png",
+   "ITEM_Electric_Dehumidifier_V2.png"
+  ],
+  "ITEM_Electric Furnace.png": [
+   "ITEM_Electric_Furnace_Large.png",
+   "ITEM_Kit_Electric_Furnace.png"
+  ],
+  "ITEM_Foundry.png": [
+   "T_ITEM_Anvil_Bench_T4.png",
+   "T_ITEM_Anvil_Bench_T4_v2.png"
+  ],
+  "ITEM_Glassworking Bench.png": [
+   "ITEM_Glassworking_Bench (Deployables).png",
+   "ITEM_Glassworking_Bench_V2.png"
+  ],
+  "ITEM_Honey Tea.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Honey.png"
+  ],
+  "ITEM_Hot Cocoa.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Cocoa.png"
+  ],
+  "ITEM_Ice Water.png": [
+   "ITEM_Thermos.png",
+   "T_ITEM_DRINK_Ice.png"
+  ],
+  "ITEM_Laptop.png": [
+   "T_ITEM_Collectable_Laptop.png",
+   "T_ITEM_Prop_Laptop_A.png"
+  ],
+  "ITEM_Purified Water.png": [
+   "T_ITEM_DRINK_PurificationPill.png",
+   "T_ITEM_DRINK_XigoPuri.png"
+  ],
+  "ITEM_Unknown component.png": [
+   "ITEM_Mission_HighTech_1.png",
+   "ITEM_Mission_HighTech_2.png",
+   "ITEM_Mission_HighTech_3.png"
+  ],
+  "ITEM_Water.png": [
+   "Icon_RecipeWater.png",
+   "T_ITEM_DRINK_Water.png"
+  ]
+ },
+ "skipped": [
+  "Item_Ashlands_Bunker_Note_1: Ruaumoko Bunker - Note #1",
+  "Item_Ashlands_Bunker_Note_2: Ruaumoko Bunker - Note #2",
+  "Item_Ashlands_Bunker_Note_3: Ruaumoko Bunker - Note #3",
+  "Item_Icesheet_Outpost_Note_1: Icesheet Outpost - Note #1",
+  "Item_Icesheet_Outpost_Note_2: Icesheet Outpost - Note #2",
+  "Item_Icesheet_Outpost_Note_3: Icesheet Outpost - Note #3",
+  "Item_Icesheet_Cave_Note_1: Icesheet Cave - Note #1",
+  "Item_Icesheet_Cave_Note_2: Icesheet Cave - Note #2",
+  "Item_Icesheet_Cave_Note_3: Icesheet Cave - Note #3",
+  "Item_GH_RG_MiningCamp_1: Olympus Mining Site Alpha - Scribbled Note #1",
+  "Item_GH_RG_MiningCamp_2: Olympus Mining Site Alpha - Scribbled Note #2",
+  "Mission_ELY5_note_1: Mo's Journal Entry #1",
+  "Mission_ELY5_note_2: Mo's Journal Entry #2",
+  "Mission_ELY5_note_3: Mo's Journal Entry #3",
+  "Mission_ELY5_note_4: Mo's Journal Entry #4",
+  "Mission_ELY5_note_5: Mo's Journal Entry #5"
+ ],
+ "review": {
+  "CRE_Bunny.png": [
+   "T_ITEM_Head_Tame_Bunny_A1.png",
+   "T_ITEM_Head_Tame_Bunny_A2.png",
+   "T_ITEM_Head_Tame_Bunny_B1.png"
+  ],
+  "CRE_Fox.png": [
+   "T_ITEM_Head_Tame_Fox_A.png",
+   "T_ITEM_Head_Tame_Fox_B.png",
+   "T_ITEM_Head_Tame_Fox_C.png"
+  ],
+  "CRE_Lizard.png": [
+   "T_ITEM_Lizard_Head_A1.png",
+   "T_ITEM_Lizard_Head_A2.png",
+   "T_ITEM_Lizard_Head_A3.png",
+   "T_ITEM_Lizard_Head_A4.png",
+   "T_ITEM_Lizard_Head_A5.png",
+   "T_ITEM_Lizard_Head_A6.png",
+   "T_ITEM_Lizard_Head_A7.png",
+   "T_ITEM_Lizard_Head_A8.png",
+   "T_ITEM_Lizard_Head_A9.png"
+  ],
+  "CRE_Tortoise.png": [
+   "T_ITEM_Tortoise_Head_A1.png",
+   "T_ITEM_Tortoise_Head_A2.png",
+   "T_ITEM_Tortoise_Head_A3.png",
+   "T_ITEM_Tortoise_Head_A4.png"
+  ]
+ }
+}
