@@ -8139,6 +8139,16 @@
   "wiki_pixel_sha256": "d4ff3a13f2490f1ad1d86265f95dc7210355d46df29adb49f5e6f1bbe3c434cd",
   "wiki_sha1": "a6d59eca3c1e07182352a644cda7c3361ada71a0"
  },
+ "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Bunny": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ff37d750be083d8be60794523c3eaf60a9703f59",
+  "pixel_sha256": "7f409e93c95fbec2ebe7ab24701c6b8e414186a242191c8ec6426eb208d0f766",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Cat": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -8183,6 +8193,16 @@
   "wiki_pixel_sha256": "416ffe7115da09291173177f628ce747909737491296231e2124e8cace99e0e3",
   "wiki_sha1": "0b91a089376c194637c0549cbd104a237153ddd5"
  },
+ "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Fox": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "fcdee2744d2dd1c3c92723a47ab0bfcd1012f509",
+  "pixel_sha256": "4f7f040ddd27f36af54958e19c638f0c5e5b2c661a129e50481e00872ef2e2fd",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Horse": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -8194,6 +8214,16 @@
   "wiki_pixel_sha256": "d61891bbd8fb223bbbbd55cde4487294c3a65ead738f12457f36348a3ba65fda",
   "wiki_sha1": "ff1acb1d864b470e1099c77aa8fd355d79961ba4"
  },
+ "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Lizard": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4f151965568fbbe4cb66ed60cb0c765a60794152",
+  "pixel_sha256": "d4a7d3cfbfd2f1d1eacfa52f94753af3b1e2738d2d72ee6b0a7994063d41ce54",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Sheep": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -8204,6 +8234,16 @@
   "wiki_file": "T_Bestiary_Sheep.png",
   "wiki_pixel_sha256": "816f4dbe753a688277716266ec1a0a4ebf83ed1e6a6cc2d5f5a4603d0eab29a1",
   "wiki_sha1": "d2160644d489f73ad15ed38ddaa00366ddb06317"
+ },
+ "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_Bestiary_Tortoise": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "92e99c2d2856cc33952bc259d146b06c504cc717",
+  "pixel_sha256": "1d842e1e71827c834fa223f854cc7b2cb862c9347d00f61d15049bd6c255bbe6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/FieldGuide/Creatures/Workshop/T_PIG_HB_MED": {
   "first_seen": "25956278",
@@ -14330,9 +14370,8 @@
   "pak_sha1": "bc2c8077c526f6fd1a89adb927dc16b93343851d",
   "pixel_sha256": "b93e0a77505629facf5e188a1759419a8b92461c89f434e58d349c6dc382a1d2",
   "removed_in": null,
-  "review_reason": "name clash with `Assets/2DArt/UI/Icons/Icon_WeightCapacity` (that one is on the wiki); upload under another name with --upload --as",
   "status": "review",
-  "wiki_file": null,
+  "wiki_file": "Icon_WeightCapacity (ArmorAttachments).png",
   "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Icons/ArmorAttachments/T_ATTACHMENT_ArmourComfort": {
@@ -18400,6 +18439,7 @@
   "pak_sha1": "5e28bdd5d6937bd848045d0fc2ad38ce3d589264",
   "pixel_sha256": "e93c8429303d9933f1ec90a23e8a152d9394ab8cb1531aef9cd84a7a5f13ae49",
   "removed_in": null,
+  "rename_to": "Icon_WeightCapacity (Icons).png",
   "status": "synced",
   "wiki_file": "Icon_WeightCapacity.png",
   "wiki_pixel_sha256": "e93c8429303d9933f1ec90a23e8a152d9394ab8cb1531aef9cd84a7a5f13ae49",
@@ -19258,9 +19298,8 @@
   "pak_sha1": "f03a497f379e042eb578af3f154c6b11cc428b40",
   "pixel_sha256": "de8883f2e57ec6aee17dd3eda4b6ffa0ffb8a2efc06ad21d9647eb706d4c4b69",
   "removed_in": null,
-  "review_reason": "name clash with `Assets/2DArt/UI/Icons/T_Icon_Map_NPC_Farmer` (that one is on the wiki); upload under another name with --upload --as",
   "status": "review",
-  "wiki_file": null,
+  "wiki_file": "T_Icon_Map_NPC_Farmer (MapIcons).png",
   "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Fisher": {
@@ -19269,9 +19308,8 @@
   "pak_sha1": "6190c7af81b51598d8ce95f8f1f1d27fde27366a",
   "pixel_sha256": "b5b15852104fb12f2d6d371c0eeef1f612e9f506fa2b2836a787a330b78cf81d",
   "removed_in": null,
-  "review_reason": "name clash with `Assets/2DArt/UI/Icons/T_Icon_Map_NPC_Fisher` (that one is on the wiki); upload under another name with --upload --as",
   "status": "review",
-  "wiki_file": null,
+  "wiki_file": "T_Icon_Map_NPC_Fisher (MapIcons).png",
   "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Hunter": {
@@ -19280,9 +19318,8 @@
   "pak_sha1": "7ead2384022f0cc51577cbe885dff469ed9d4292",
   "pixel_sha256": "23e813f89e4770f24cb4fe58c7876481d3efb1a4068a2efa5994ab2d6f7bedce",
   "removed_in": null,
-  "review_reason": "name clash with `Assets/2DArt/UI/Icons/T_Icon_Map_NPC_Hunter` (that one is on the wiki); upload under another name with --upload --as",
   "status": "review",
-  "wiki_file": null,
+  "wiki_file": "T_Icon_Map_NPC_Hunter (MapIcons).png",
   "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Norex": {
@@ -19291,9 +19328,8 @@
   "pak_sha1": "43714c5dbd306caaf7451f9aec062c925eeeda60",
   "pixel_sha256": "f4eb9d03101bd5f5b42d3fa0046034e190ab4d5eb5ed640eb5d8146a8d85e59c",
   "removed_in": null,
-  "review_reason": "name clash with `Assets/2DArt/UI/Icons/T_Icon_Map_NPC_Norex` (that one is on the wiki); upload under another name with --upload --as",
   "status": "review",
-  "wiki_file": null,
+  "wiki_file": "T_Icon_Map_NPC_Norex (MapIcons).png",
   "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_Prospector": {
@@ -21276,6 +21312,16 @@
   "wiki_pixel_sha256": "02a52bd3176170a5e1df3cd60582378c7097779a837eee4b82c9cc774acc0491",
   "wiki_sha1": "961248c15a92e10206b50b3a7bd1f5ec0f21ebde"
  },
+ "Assets/2DArt/UI/Icons/T_ICON_PennedPals": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "34e07a47d7b4b43eed59e54ddbc11c37b8293d05",
+  "pixel_sha256": "87b43041bc50b8dec4a78e371a2d50c15d8f7edf7d860322095a68a12eb765b5",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Icons/T_ICON_PlantNoDecay": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -22118,6 +22164,7 @@
   "pak_sha1": "21a4c06116fb938d15b9f632b1c0d5901a5eb851",
   "pixel_sha256": "3e6d57e81d8cb41fb740e88d0843856e6ba590260197f0deda8d4720f44c240f",
   "removed_in": null,
+  "rename_to": "T_Icon_Map_NPC_Farmer (Icons).png",
   "status": "synced",
   "wiki_file": "T_Icon_Map_NPC_Farmer.png",
   "wiki_pixel_sha256": "3e6d57e81d8cb41fb740e88d0843856e6ba590260197f0deda8d4720f44c240f",
@@ -22129,6 +22176,7 @@
   "pak_sha1": "9e13d3ed7af42a625312f5bb46112d79987f2cfa",
   "pixel_sha256": "3e2797955b3ce7a2e65ce7a6a9e21043b942ef56d2e0644134f8c83010ff3ff4",
   "removed_in": null,
+  "rename_to": "T_Icon_Map_NPC_Fisher (Icons).png",
   "status": "synced",
   "wiki_file": "T_Icon_Map_NPC_Fisher.png",
   "wiki_pixel_sha256": "3e2797955b3ce7a2e65ce7a6a9e21043b942ef56d2e0644134f8c83010ff3ff4",
@@ -22140,6 +22188,7 @@
   "pak_sha1": "5ab04a753f0cc7bef5da20729a46e8163c4971f6",
   "pixel_sha256": "cac5042dff8036aa3089a115f09c265483f30d429c965434a43f7e2144fbc554",
   "removed_in": null,
+  "rename_to": "T_Icon_Map_NPC_Hunter (Icons).png",
   "status": "synced",
   "wiki_file": "T_Icon_Map_NPC_Hunter.png",
   "wiki_pixel_sha256": "cac5042dff8036aa3089a115f09c265483f30d429c965434a43f7e2144fbc554",
@@ -22151,6 +22200,7 @@
   "pak_sha1": "928f64d5e777cb469ba6d7c722401121d4e1afcc",
   "pixel_sha256": "15ef5c519e0ec46fdb1aa9e86cbe6be0d14add0e4ff991a5db1174848dee466a",
   "removed_in": null,
+  "rename_to": "T_Icon_Map_NPC_Norex (Icons).png",
   "status": "synced",
   "wiki_file": "T_Icon_Map_NPC_Norex.png",
   "wiki_pixel_sha256": "15ef5c519e0ec46fdb1aa9e86cbe6be0d14add0e4ff991a5db1174848dee466a",
@@ -29894,6 +29944,46 @@
   "wiki_pixel_sha256": "be08c86d7d36c74b4bb85343840caee036dfc33145fe24574a0dc38474c05c30",
   "wiki_sha1": "3a7137f2328c908e5d2880b8630db50ab61ba8a5"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_ChainLink_DoorFrame": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "7d08340e98c242b8fa4ab4d92ac1fba5e5fe6db9",
+  "pixel_sha256": "7bce1f555e6fec7038172df6874ee2cebb15c1b9cd9a5bc98ccf0f1f99b4aeb5",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Chain_Link_Floor_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5842cd6f0f279e34616606ad5e036fefc3a06362",
+  "pixel_sha256": "d792358f3cbf722f2dd5c63762cc7da55d500be0b7bd3bf568acee78d5c73367",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Chain_Link_Ramp_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "97e82f4cc99f013b02e9aa940869bcfffef5f0da",
+  "pixel_sha256": "1b74706269ad777fa106e01923a9a6d25e6413b85fcb7703a49f164a24be9451",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Chain_Link_Wall_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5d01d4faf65e534c9796e2d02c5e7e2c948a5dde",
+  "pixel_sha256": "0e84e3e025b1e6729e9e9b1e3902e94fdc2bda5a68cf4bc364e93517f02e4787",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_ClayBrick_Advanced_Beam_Set_0": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -32632,6 +32722,46 @@
   "wiki_file": "T_ITEM_Glass_Window_Reinforced.png",
   "wiki_pixel_sha256": "1c2db989986f5f08c1db5718a25e06a871dce06db9fc75443519006f5e660782",
   "wiki_sha1": "92211a1597490cb1a188de52fc3cf84e9d49d125"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Heavy_Glass_Doorframe": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5535d4501f9979a5747331bdea7b7d5145a904fe",
+  "pixel_sha256": "83d97b2cdb27fc30c4b7cda3735ac31d8999b5999a786f22be812532cb186782",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Heavy_Glass_Floor_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8ea7219bca53840b26c1eee2be2cb07f9c16f939",
+  "pixel_sha256": "447f5b33c15f56540d16d1d707aa3932e5bd3f1a7e4099ea6902dde4fa7c5020",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Heavy_Glass_Ramp_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "beeda8064b89991c1c987875faddd9d170075fa1",
+  "pixel_sha256": "aed7ae21a5b3521e1a819f762cc63d49848688524f30578d65384b61f50376f5",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Heavy_Glass_Wall_0": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8125cd0e0181cc89341133e142383fde85875c1b",
+  "pixel_sha256": "c69966fc5bdfb0bc378f7ec1eb4597e90c6ad07eab436bea4fc177092ffe1cbb",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Buildables/T_ITEM_Ice_Advanced_Beam_Set_0": {
   "first_seen": "25956278",
@@ -40300,6 +40430,26 @@
   "wiki_pixel_sha256": "56f13d68b815020116df7402a05520b58c6df5705491f6a62a6cd7751cea92be",
   "wiki_sha1": "5aa78b9fee113ae46d7e8d16bd62d80494227555"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Bunny_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "21dab6792e0d73230ad5c4cd2d0a967b8992ec8b",
+  "pixel_sha256": "3e5b2636c1539994819a5a5684f138c2eddb1e2de18ec227e9cc3a22f109a11a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Bunny_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bf192b6bb12db81e4610ce561f57e5e5f151d78e",
+  "pixel_sha256": "4a2b84227c0a8da8277ce218617358aaafb6b17fc604176117f9f31c5528054e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Dog_A": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -40332,6 +40482,36 @@
   "wiki_file": "T_ITEM_AnimalCarcass_Tame_Dog_C.png",
   "wiki_pixel_sha256": "c0b94bd2ff7f3d851eeaeb0c01e8651b765c4fd011b883e0352ff540175f37a7",
   "wiki_sha1": "5daecd510419da0a0585a15203848b338f7230cd"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Fox_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9f964cd1c0ce580e66463e6684f09040ee247631",
+  "pixel_sha256": "185c256204c57373864929fee3af6e5445170f3383328332d2aa0007e724b016",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Lizard_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bb3e28ac84197a70b9ba3a5b1c6d25d64a2d44e3",
+  "pixel_sha256": "8c99e7ff7598d1d0a42ab1ad3dc80e7115edfb1a4ad3476fd7b4526ecc9c6525",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Tame_Tortoise_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f4d82643671fe6a7f1032a274086bbb0bc6f9edc",
+  "pixel_sha256": "b49c2af1af58f581e64a4752dad2f039c56e7c8c4c2d9e7c6f9ad54aa597cfa9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Terrenus": {
   "first_seen": "25956278",
@@ -41235,6 +41415,66 @@
   "wiki_pixel_sha256": "0ec587baae7bc608efae84d82847048a998bd4832ec4d6399671550eecd17a8c",
   "wiki_sha1": "0a0408e69310c72cb86af8ecb7700700fafae0ad"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Bunny_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "fd1819eec2e1639b2f54dd8c2f7e87008be00e34",
+  "pixel_sha256": "50357f0eff49914bac033edc7ff0235f5d2df12ba7669fec9acc469e4d28e956",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Bunny_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9da8bd43f11db7d2cdec3623ae885b58fa548305",
+  "pixel_sha256": "b7ae1039f2c8a224c51b56ccca06025f2bc9de5d7a5862e34fd1108743d78a5e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Bunny_B1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5ad213e3d069856cae23dc67d36454eac29c5e2e",
+  "pixel_sha256": "5b930e5e0add25266029587e5fad086ed6b85a92edee3d0a9307d9225026d5a3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Fox_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "99bda96d065f48d7ceb6a9b5f4a3bbc86e7e4f8e",
+  "pixel_sha256": "35d17a660e6620b20257a29a37166afc6f61e5e7e844218dd34be9cab3cd4774",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Fox_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ca0510d9f7bd8e717dbd5fdb2b2c7a5184b81b3d",
+  "pixel_sha256": "f2f4bc6368e936225e80977d8acba4b3433fdf8493677948fba36df3ec99f1c0",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_Tame_Fox_C": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4708cbcb6c7ce7394316584936c9860e74daa770",
+  "pixel_sha256": "cde2c297d8e99f775be03798e1f65bd3eb6452c6fb16c1c76af23344fb8c6c78",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Head_TeenageCaveworm": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -41366,6 +41606,96 @@
   "wiki_file": "T_ITEM_Lamb_Head.png",
   "wiki_pixel_sha256": "db9e96d6193edcefa0dee798bb7a012900a14298c684eff2a5faa2c6aee8ef9b",
   "wiki_sha1": "104cff34ae7ecd955f7dc7b20af137cb7a105c01"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "94135e8bf19ab7aac7de3251533c80b1a24400ac",
+  "pixel_sha256": "f701513e519ca73f5c79ddd1d8dff5d566c4f47fdb9c41ee69792abeae1c4569",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "0d7d0376c8bc092ef15ce8bde519da8eca38e0d9",
+  "pixel_sha256": "9a4f9ff432d4e27e2afafe551c7d7671a05ef013fd194c7f6b67eb4b234b1ff1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "133b42120f3f062e73e4c2af3f4e3f638b499652",
+  "pixel_sha256": "3bfdb60dce45e13f5efcad91be7fe0f8789bc2847ac46b4d92211c1cae0c13f1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bc5a9a05101b573b016934ad87845a1dfd70a771",
+  "pixel_sha256": "9060634686413084b2a765cfd04418c78cf3eca53dcfe673d0dae7540b0030c7",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A5": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "967dac691f9b102f1cbd94d2359a29dc0ab41f5f",
+  "pixel_sha256": "607418f8b38b911595b88be6210a72f547e0af04a5c06829503dc63ab872b092",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A6": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bc376d189c9a6dcf4224de8a589217e177d8ecb8",
+  "pixel_sha256": "2a58e7d2c5e3851621f28fe8e5923c670905819d1a7d88b3c77e36c324c6c70f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A7": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4be39bccc9be6f49b981fc90e899f51521da0060",
+  "pixel_sha256": "4230f5f1043770d07a9f3c7f19cfe8f219df186421d193bde8539c0359a2696e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A8": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "44f287a54bdebb1c186fff924198be7fbb75be56",
+  "pixel_sha256": "8fad00a85900ed77339f4ecccf425cfb048bc079f26c818e646d8feb986600cb",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Lizard_Head_A9": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "95ea44cd1f8f0081ba18dd8000864b8044301792",
+  "pixel_sha256": "39b33579b18722c420a8240e45d62cade54ef5ccb306a0554460d529f2215688",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Mange_Wolf": {
   "first_seen": "25956278",
@@ -41872,6 +42202,46 @@
   "wiki_pixel_sha256": "45835506e32cd93589ff3cc9f431ab9206b0531800c46396514d54f4c2ad0d5b",
   "wiki_sha1": "8c97f9ecd55904328c02555c8103e03419da907e"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Tortoise_Head_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "917173f486533b9e295aea8b12e2ea13ba16c610",
+  "pixel_sha256": "33555936195480aa80cc7240fa04c42f10cd7d6bfe29cd276fc40815ca2ab23f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Tortoise_Head_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "408144d5e89f0e757889d2fd3ac8a0e2c1412d4f",
+  "pixel_sha256": "89ef42478ddba2402e7c43cea1df52034ebf716d82feeb5288fe51669d7d1012",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Tortoise_Head_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8453e60af8d5b95ce73837ffb43e7f2f845280c1",
+  "pixel_sha256": "c61c650d25b7a31b249f9149ae51d8ec3958a74de9053794fddf70e95bca1fc6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Tortoise_Head_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a9ed692f030d479c9a25044f9a35c45f4e195a9c",
+  "pixel_sha256": "a39360f3bd0e25962b740ff0d899c2b76f4983424e909b2cdf8afdbc4a494f48",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_TundraMonkey_Head": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -41915,6 +42285,36 @@
   "wiki_file": "T_ITEM_WildBoar_Head.png",
   "wiki_pixel_sha256": "68045201129163c137038e1c66d86b5db78ade9f1f21a78d6f704cd91a501f16",
   "wiki_sha1": "b7e75ca39e9d316685a72b39d04bd893428d5269"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Workshop_Tame_Fox_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5b126f80aafcceeb4f204e1a8367d26e310dec61",
+  "pixel_sha256": "319bd56f76749e74e4f8cf67d27ef84acbd6370cd521aa188addf9f41ee6dba7",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Workshop_Tame_Fox_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c197855595ba172cc177e619869415c05dd60588",
+  "pixel_sha256": "e3c3922bc1c69a46c7a9e0bf00687b9fc4b92b580342621b9dcfe87e14e805ca",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Workshop_Tame_Fox_C": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ce735a799039d5b42792e1ebfee0aea6e28931f7",
+  "pixel_sha256": "27320421559dceded250e1111788eed4420a24a42d96fa632cdc48fe01c9e97a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_Yeti_Head": {
   "first_seen": "25956278",
@@ -50128,6 +50528,26 @@
   "wiki_pixel_sha256": "f6055eca71823d337d7b84afb1269f3bfc7ea2358bbc866a19b6c09f7da87667",
   "wiki_sha1": "cefa87bbf54ee0255ae898617c4059b8d28db1e1"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Birdhouse": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "da867490b62b40c29b1a881789cc74eccad41f62",
+  "pixel_sha256": "38286a9786086d428ee8df680a910dfc3393623925dfcf160ced961f3507188a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Birdhouse_Standing": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "18cff1a8ba562ce42914bb20689e05b39c1c635b",
+  "pixel_sha256": "4f9ccd2a7de02991c7437d66ffff34b769aa66a4024992963b022e7a5b85af4f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Black_Wolf_Trap": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -50777,6 +51197,36 @@
   "wiki_pixel_sha256": "6b4707235d98336fa176852e21628177e89775d06ed7ff155ac9bc0dccde1306",
   "wiki_sha1": "109de043d516cdd69938eebfab78e22f10b9c902"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Bunny_Trophy_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5006deb98fcd6ce4bfd76c4ca3930087aea4b506",
+  "pixel_sha256": "14b1b5f58756b33fe86caa8fc2d8df77e4bc1934ae4d54eab3a46f37a444cd44",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Bunny_Trophy_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d255698141a0afb81673ffb2312969eb5d702f50",
+  "pixel_sha256": "5cfaa70b76af795116749742e267f36f10b9644c86580c3a51e0f423f92a2b4d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Bunny_Trophy_B1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1966c37bd0e94474cd49c25700de5d5706a45abc",
+  "pixel_sha256": "22b7c49a9b63e84d69c1edbb7c1884a54d00477ce153016715f4ef1f574d6f61",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Butchery_Bench": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -50787,6 +51237,16 @@
   "wiki_file": "T_ITEM_Butchery_Bench.png",
   "wiki_pixel_sha256": "569d30e6790c6e6ffdad7573fda63e30c47f6b22acb839685eacfdba1a45dcc8",
   "wiki_sha1": "7feec3139ea5af2dd2c6dd15e917b4c3cf306a33"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Butterfly_Hutch": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "961d05bc8601fc2e0c87a48491f537139abd993a",
+  "pixel_sha256": "d0538c85247d6a9f60fce7cb46ca08d54ddae842e4f1e0921978b7c22afbf8be",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Calf_Female": {
   "first_seen": "25956278",
@@ -51745,6 +52205,566 @@
   "wiki_pixel_sha256": "657c38027cbde1d47b4cd866105d7f805aa0e8dd6dd08f7056b831be03c1f9ae",
   "wiki_sha1": "f843218f99e4b865cce1e8667a74f09ba29b6d23"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "cfde6c8fbb4da0e81dbb468193ea0d9b10042a26",
+  "pixel_sha256": "8157ee70ebf6631affd19e0ad2b3b4ef00b0f64ee4842ee789f2a743a5b56268",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c568e59a5e715398d34d620659dc3a09ec18233e",
+  "pixel_sha256": "d789dfbf032b501a3871e073226a0035377b58fb267af58c90e9cac3b0b5e307",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_C": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "63597195b85da60eabc23cc90597bb0a6a0682b1",
+  "pixel_sha256": "151c2999aa0b584062128f4d2f47e35d022ce566e3b6ced3f72e451aa8aa3cd6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_D": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "64945280544001a189b9ee2e1b67fa46dcaf9ced",
+  "pixel_sha256": "dbe1062c2974c8a5486aeda2d1638e6f53399e24fae2540af84817c0528e368e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_E": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5c82c78efa8e0d5cc5be7f9bed604c4af64f8639",
+  "pixel_sha256": "7dad5074e4e22520b7fb46cc39077a7c2a27e78ef5a7133166647a666061f71e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_F": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ef122704e5a2f1efe9bb84862d7e0e7d434b3118",
+  "pixel_sha256": "fc6b228c8482242aa60a9f8ca9b610bbc1f82eed8a63c65cad646fdec1d29098",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Log_G": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "321b9ad238a7926fb3e8a38ed7143bb02f82c9d4",
+  "pixel_sha256": "7e9cca4bdbf835962b9719f2cd3ee668596f3fb55683a66966c079bfe461c071",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticA": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f367beef16adc1c8f0dc33c9e4aa95da17502884",
+  "pixel_sha256": "d08c15e8d867a34e8611710e6086ba53420b9ecfc2d5e69e7c3c9be4300c03b7",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticB": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a91b4e375c0600372acb4116572e05d3be2d408b",
+  "pixel_sha256": "39106fedd9479b291af6dcc8dbb1d06d01b5a7084691a5513b7b706055142d20",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticC": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "7d91d75ecfbcc9c28950717b5ab5d58c041e6435",
+  "pixel_sha256": "533a4416bdd63299e0ecdb9454c1311a370dd081fc85d52beeb014eff9ed37f5",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticD": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "e8c7a112d6cd7e060a03899edf3ca47d628870fc",
+  "pixel_sha256": "dc6b3c7a64a8f8a6ebb330e12489b4c42a1c4119267eda4933a3cd1f6af3481c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticE": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4ba93d9d33dfbc9cdd8cf3df418f9b66dcb1f0ea",
+  "pixel_sha256": "c14e06debf4b23ec20da2d29869b353fee98a77432f67886ac81e39e455924ad",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticF": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "da0baae68a6a2f17a466c36a89590410efb565f9",
+  "pixel_sha256": "1440cbc1d31a5de9a9d7f638a7812dc15d2e00ee8ab04f042f358f75798086d7",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticG": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d85d467308efc10044955843a6197b1b3a505c1e",
+  "pixel_sha256": "0140a3f2f0a8b586bf8ff384fb1b9828ba62b9bbc3c6a2f0c1d6f8ced4dbaa62",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticH": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "71394bd61d7410a16bb4935be29483bd7cb92133",
+  "pixel_sha256": "f981f80748d912e01b7eca66c5645af610ba16446871dd621a1ef0af8aa79996",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ArcticI": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d05d8f1fd54752f73708034a7e778547803e67fd",
+  "pixel_sha256": "7601dd2d7a1c217b6e98c1b6361854a9b859256daa5d115fa19a85bd552bbb7c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertA": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2d94f52a894337a9e710235a79505d194dc70a50",
+  "pixel_sha256": "4bed2bb5bc6a84695732c768d77f3e7b2c40389f4fc5794de56ab24e274d62bd",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertB": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f9f6f983c8c7ee62ccd1c7842719ad2a3ebcfc49",
+  "pixel_sha256": "4c28f62a618ba1d6f05aec5cf9589863dce22e7b332ae006f3e929776170ca51",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertC": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d9ebd50b881e3582a13c03c1c1eb7521d70cb3a4",
+  "pixel_sha256": "c36c7eead4402aa99bfec8006797f65cc404fd259cfe9c76306907629eff0a32",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertD": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "346e5b5fbe2b5b7a840f887618e3fa251de0e0ac",
+  "pixel_sha256": "dcf28aadffb937fedcd4ad2b7b7aa08496bbd54a1215febecc56b3c26617e9a3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertE": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6c71d7f070ec9e7c2450f3737093c782f087f849",
+  "pixel_sha256": "8933ec06dfaf5c18c2f30ce454cd0c30ea1f80b70235112ef688e897d6edf1fc",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertF": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d11047bcd2f365cd659371df35c8d1e884e120f5",
+  "pixel_sha256": "55f1c87aa03e1a52d03a922406d2927da264f35c118c9eab0d0e303b028a34ca",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertG": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a603608a796653c7a1713e7a9dd4916a34c6ae6a",
+  "pixel_sha256": "68d2138b58ac5b76437cbb8e3ab7ff61dde9a27310587c75d3889926a5160314",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertH": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "705cf82ae02ecf184cd498f9a240f96291e2fc1b",
+  "pixel_sha256": "7545f3599e60d93d6ffa0be6dcb4004017693698c85e7e9a5be4506c62036833",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertI": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "832096411e4dd3ad5e7ee393f1f6213b55900068",
+  "pixel_sha256": "897e7b63f61060143668108e05fc2dd1d5e71c99e464939cf0020c8b34121eb8",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_DesertJ": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c772b30dc5996cbd2eeebe17469a7990bcd29211",
+  "pixel_sha256": "7e7dcde28c60e6c59fe737a73190314413badef77cfe18fd1aeb524176362499",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestA": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1c5d0a6cfd1a4a5c5ae9c4bb26284e32fa94e2d0",
+  "pixel_sha256": "613127463245e848464b161ed6ab51948192d7e4b46266ad82ac88897e286603",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestB": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "087e61a8d54c707251dcdac05c48a99e0bc2939a",
+  "pixel_sha256": "6f34c768955237db7b918d3fd1cd45da55027cf3bcc1c8d0a10f50b62d09e040",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestC": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "98db9f38c23dc4f1d0dcfb5c68bcd25c5bf89832",
+  "pixel_sha256": "1b58b018397541b50665977f9c49a50aae9834138a587fdcae3232d594639334",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestD": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "3492594d2639ba870eb26705401be2e5887a05dc",
+  "pixel_sha256": "69a8fd1d8bdfde2daa0dd0f4c529d1159970ac45304615ef52005258059e1f5d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestE": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "aebd053fd1ab45eab116046068068169d7136c8a",
+  "pixel_sha256": "f8455dba61a51c41c41eb75fa8cd13226a589f413af957ed40d616c4daa9deb2",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestF": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a0cc4e7a5140cf1873047bacad5a198b07f2f98a",
+  "pixel_sha256": "fb744804682b06f312d2c606dbad4f9011043c15be1641c925d37ef63d3d23c8",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestG": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "20fc0fed8aee29292064a11e6424082584fbe6e9",
+  "pixel_sha256": "df85671b65e3170208edf2cc21aff27cf087fa0c094002cf64689e298162c1e1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestH": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "af2e45bbf4703b6a819b0fc15ed4e0a8e5c71fff",
+  "pixel_sha256": "ee81cb95303875c32c22d7a925cbfbd6fd05e70ebb8f14d51f8490af3e8b32fd",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_ForestI": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9af3d95e44824e0d72d8e31be6a415a674548acb",
+  "pixel_sha256": "17966cf6b206beed4d006618bec8df2d64dd06edb50ab066efee04d13a5ea182",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyA": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2ea869e2964d7c1ed226619b2619dcc368ab7b7f",
+  "pixel_sha256": "4916cfede310fcdd7ba8419c04789e9ca438629f42f3bbd9af56e338e0b2bf54",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyB": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "aff4e7633f27db403a43574604797bf856f91808",
+  "pixel_sha256": "d22637c9131f60a92757ddda5883f86a08dc87a31cf71af05a835bf10d1728cf",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyC": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "58dda249e3b0f735b24c086f132d0e7bf5dead32",
+  "pixel_sha256": "013edf19cd227f6611041da91efd07990100eba83fd6a53e485837eabaaa8040",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyD": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bf20f557e5c15cd3231641a3221d7b3fa7586ae9",
+  "pixel_sha256": "bd418ed9982af4755b1fd8ef823b57acdc451c29bcc0d53f747a2ed1dc527299",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyE": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "dced0a2cf14cd775fbe6a375e4e00e960e419624",
+  "pixel_sha256": "a96270908339eb6461531fe596d2344c335a8cfc64079557bf8d4c1dc285621d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyF": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b7fcc0d54691c687c3c72ba50dbbba4a4d7d036e",
+  "pixel_sha256": "a6ace2ae0a1bd14b3ecebf1707020df63bc5f2842b91b4d9ac6421cd2a57c8b5",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyG": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9c4a2ed25f1b6e76669511a09d15182fcce4b0eb",
+  "pixel_sha256": "92f700c0a6b791df0f85e991a12c36d0785ee30a1c853f6f4589661a3a608e33",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyH": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6f69a0425f805dcc32c908d3fe1ef1dcc8a22151",
+  "pixel_sha256": "e87af0fd7c398b30c052951ae05b6f11316edcfa651f56b039a770182b025434",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_MossyI": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f5344e6c67ed8f695e42690377cdac04cb29c792",
+  "pixel_sha256": "e64aba8581fffa43c67bc21e592743f7a77d3766ae8146d1eea0e3935430c82c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicA": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "418bcf96591068f84282ba23139c44cbe66292c7",
+  "pixel_sha256": "9872559a12f4f5e749df5759ae7135e14c2ba611871e6db815161de24b65f96a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicB": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6b8d8f06098cfac301e8d6dd7c974cc11fff4e67",
+  "pixel_sha256": "4d83a2c205b064b96f47558802cd0739b22cdd5e04d298dddf7de5581eba05e6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicC": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c62e5e3df8b94935d57f5f1f05f13e4473b0b067",
+  "pixel_sha256": "fbc0b30ededee991ef19eb189eeb733f5af2b028b61fec0efc70dc07afc0bec1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicD": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5e024aa7c25b8d50480115b4aa7607f57d9ba1fb",
+  "pixel_sha256": "e2c59949433d62ac6a906bed109749c3f45f4850ddba74f4aa359325732240d9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicE": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "da8f1ec22795ccca1f3bfd23238b4b50167230be",
+  "pixel_sha256": "3b96f83cda18656da89cf19fa11648e96afc5a7157ba207898b061f159b72011",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicF": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1e79aa3cf212a574f1d0c9c90d34617ca18a21cf",
+  "pixel_sha256": "7080f26a86e3df5ba64c43a7ac72e6c5282ffdb132d43d53d4dee2831130b11f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicG": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b36065ba63bb8f873753dfe62bd87a03aa1ef412",
+  "pixel_sha256": "4abc764687a73a532552522f9ba6976214c94975c94a52d26fee19fadeef5c23",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicH": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a1123c42255c8e24997dbe1def676463ac573fc4",
+  "pixel_sha256": "9bbfc3e07202546970ebb68bb31876fbdb474489bd6b3ed717d871df40be5937",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicI": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "06a573bdc518ffd83a3d95615cca907446d26d4e",
+  "pixel_sha256": "d9fec53253ac41c0e8d8157b4ef8a6864a390b00438d9503c81c463cbed3e7d3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicJ": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "60ff42de4ce728cefa29b45c9c9f41b39fb944c7",
+  "pixel_sha256": "d2241935579cd71e4530eedfc4d0bb75b9e0ca0858b2fe6bebb931ed69445929",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicK": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b259072f300b7e18ae573e2e2c6022d4815bcb70",
+  "pixel_sha256": "89b877ff7145465ef6ee0326b82658b483f25ec8ea989c90536f9aaf4d66ce21",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Faux_Rock_VolcanicL": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b030a6526288d06ce8779040e06b94b3a32d26d5",
+  "pixel_sha256": "862fc678e590edd357c66bb0f66198d5466b90e90673609399db92d752ba17b3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fireplace_Chimney_Cap1": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -51766,6 +52786,26 @@
   "wiki_file": "T_ITEM_Fireplace_Chimney_Cap2.png",
   "wiki_pixel_sha256": "8e6f17239c6417572e9b8c1585dd5e46391715499607744091f817e8d5f66220",
   "wiki_sha1": "19255c17cdbdf7b67e92b4cc5c01f623db92f296"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fish_Pond_Large": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "0b709f1ff4ad46707d05cef1116bb5fa89923180",
+  "pixel_sha256": "0371169b08cd8848a7ecd4b3db61dbf8f65beeedc4631da05ea12d4a53feb07c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fish_Pond_Small": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "7a2bf577b83a913dd35922604bb65610af7d9cb0",
+  "pixel_sha256": "0a3854d8a855f60d46470cae229717feb8bde679a7f280d13e9788f99993e8b4",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Flagpole": {
   "first_seen": "25956278",
@@ -52042,6 +53082,36 @@
   "wiki_pixel_sha256": "c6214fca6f27acf6c6d1f3d2e8b2f9178685dcc2eac10fe5bf8266bb7d58b94c",
   "wiki_sha1": "232c3bf00e7dd6a67124fb3a4bb83d826b17754d"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fox_Trophy_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2f8ef167d29276354f7178a4ed3889f3d2ed206c",
+  "pixel_sha256": "18367920cd66b41ca240c0ad0c91e30621cc1ecac8bf98a8d8369c668a5b0632",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fox_Trophy_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "49228f83591d041a5c7d5484aa5d06e04b008dea",
+  "pixel_sha256": "08da78d418b7fc9951db603625b2299007e014ce535d5a6f8de17df19932657d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Fox_Trophy_C": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4383599acea8af51c2a932e795ddf145217e517d",
+  "pixel_sha256": "c060dff8927a74ddb3322f583af2c223669c8668932eaa85b4de7d5d1426235d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Frozen_Kiwi": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -52074,6 +53144,16 @@
   "wiki_file": "T_ITEM_Fur_Curtain_Window.png",
   "wiki_pixel_sha256": "5581a78f04388e43966e33714558c8559a08dce388139f8fe8873637cb7c91e5",
   "wiki_sha1": "694d6fe27370b3e4cb4e75b4bb7ace21623e6190"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Garden_Waterfall": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "89a663c3a6ca5ef048a7d3e2e5165cd430ad179a",
+  "pixel_sha256": "65396800c397f430cde2e83682e473a2c4282e56cf7bfdc34ed9d88de2dcd715",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Gas_Fireplace": {
   "first_seen": "25956278",
@@ -54472,6 +55552,96 @@
   "wiki_file": "T_ITEM_LightningRod_Platinum.png",
   "wiki_pixel_sha256": "9da314b9f21008c2616a5f8acbcc1ab07f226f82eba8201c8f56cfbabc03d7df",
   "wiki_sha1": "bc61bcfc8c32495c7b7d70b4128aa50eb616cd40"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "61fa98ee2e25dfe95ccfee80df15ccf421f16f5a",
+  "pixel_sha256": "4ffd0a4ac25271bb20b92fa2e97738a79533c5a267e9f508b91389ff11030153",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d70ab558ff660bc8f3bff68cf7fcf7db1a758b44",
+  "pixel_sha256": "75a029cabcf3c1ecf1ffe0900fc0877fc8979289e02da50de41d2b88ebf55da9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "381e47d563628023740e78fd31f4bcef68bdf73c",
+  "pixel_sha256": "0ef5adf32a83e2ed91ed921882d539aa51f4871f031b6d811f58776257a013ba",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "e3e45af784063e9fdd036e58ff8545f222940c4d",
+  "pixel_sha256": "f40ec09e96bf2aadf03c4bd637d3a4b2addf74f3218359a3acef251b1442adad",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A5": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "073027d5c8c91428ded71d35c18ec1a025b0c219",
+  "pixel_sha256": "9d1800131b19c8f3cce4a1a8ea46f4ccef750e65d06411ee1eeb41e916737e5b",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A6": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a8682cd0c69540d3571547b62b484dc789dc0c95",
+  "pixel_sha256": "d2e5fa8ee530ae5c8b209fee8cd87ae55c3ae6668c0efed5e1231ebf4b2caf74",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A7": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f33911afcad7b10a3a8f56093132f6ffdbd75ab5",
+  "pixel_sha256": "05fcb5db2dc09f35338391df94aec80c6721d59b2f0c71582357897c52beb517",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A8": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f4b2b7bcfeca05e14fa8823ea9d688d012c6b1d8",
+  "pixel_sha256": "2f0739e7fd1d7810279f8eb266e1d4bb53cf6d243c5592a9f6f5c661a4460f37",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Lizard_Trophy_A9": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d4f4db355f5cc6ec66aa53bc353ee79f8b9d6f90",
+  "pixel_sha256": "75db5472ae94743992600d8d39e3034d719f68c8ed47cf23da02feb43f2f1ae9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Mange_Wolf_Alpha_Trophy": {
   "first_seen": "25956278",
@@ -56992,6 +58162,36 @@
   "wiki_pixel_sha256": "e0c363340a3b15af70528bd59d0e97bc54d63deac078d97754267e755125a1e1",
   "wiki_sha1": "90a1db1655db153f87197549337b1f4b24a8a386"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Terrarium_A": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "76b7abf1b5fafa83f1922906650843032108a39c",
+  "pixel_sha256": "620713a95d5c279b04fc8e7c483ce902d51c5145bdbf5e0670190168f09daf04",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Terrarium_B": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1d6a83a8c1d396b58746d99acffe9deb7dd51a1c",
+  "pixel_sha256": "991958b1f231a8dd3d4a1dc9b2589185dff7e6358fb71e0b07028683ad14aa38",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Terrarium_C": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "650b7104f6af576fbfa44ba252cea99eece48dab",
+  "pixel_sha256": "bf580162102f64ed4245cca8d066d97ec4f51504f90f3106efa8892819e1e6f3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Terrenus_Trophy": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -57046,6 +58246,36 @@
   "wiki_file": "T_ITEM_Toilet.png",
   "wiki_pixel_sha256": "621d5b0b5d3ba8157337a247d440b24b0653cd4b204cfa8754294161e81d0397",
   "wiki_sha1": "edc7e24cab7a65f9e55572dbd7fad44305e46cff"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Tortoise_Trophy_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f563eb8284b9b3a697d6db0241cff8cee920e862",
+  "pixel_sha256": "44af2bb677ee2732b07c42785b3ee358fbed73661344f219527ed24f47f781b9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Tortoise_Trophy_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9ae56cf96c90cfaaf268276feae28ba95a7f2edd",
+  "pixel_sha256": "76fd36475bb7c7b31e206b6367268744d2fa1f0a57a68b89d2ec8d69e735462d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Tortoise_Trophy_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b441663e132caad26443b3f5a41b51f943fa8b7e",
+  "pixel_sha256": "f87eea3323ec358b40445f52a01ea9be4abc82b073f2c77a44fe64c229d3c3ac",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Trail_Beacon": {
   "first_seen": "25956278",
@@ -57630,6 +58860,96 @@
   "wiki_pixel_sha256": "6d08e3e3b7cec199e0ded6c75bc356d196841f9320a5390eeca203d16d0ba5b8",
   "wiki_sha1": "eb2fd651a62f32403912002c2b43ed02199b3563"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8c52db2d63d58612481f2c619e75a3c41766bdb7",
+  "pixel_sha256": "60b3e42fa1c0938098770ea44b34b9e21fa22490e92a6d01a61d0d3aa319b8c9",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8768acbb45088ba4de42553aab42f9644e26050c",
+  "pixel_sha256": "0046efd8c6b8f57500178922597ccac8ea054509e225a65e3951a90844a3d55f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d3653ff5e819a6323df5a06b6f3e6fe4d7ffdaa1",
+  "pixel_sha256": "8f443d861b7424e252d65ceef158893028ac5398e01e4bc96e50c00dd9f29bb1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f440be6dafe3f63fa986f945d5107f636ae08c3b",
+  "pixel_sha256": "b8876ab7fe6a04eff99a74465f5e5dea9221e606c1c3810f4c0d88bc7c6fe423",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A5": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1993112b4bbe43ad056d2ee6bcc43c8e5baf5e41",
+  "pixel_sha256": "74d46fa65e34cdde7499627fcdb7f8d598647bcd2c2565e1ae437575c17dbdab",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A6": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9216f01527b07246ff36efa62e1407d0851bea0e",
+  "pixel_sha256": "47022dddf874caadcc39796a7d8ddcc5a57c4b4b457c3ab0d5fffcfd3457a30b",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A7": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "007dd32d0df57591b9b9a35ae219389680c29f82",
+  "pixel_sha256": "189e5813e9e0a92c108da55c2ddb4ed461bf5e621057c08a510da02ad8d1c5aa",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A8": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2db512b3216634eeb84b78634e48e5d78953d7db",
+  "pixel_sha256": "f8fb27152a415a5a1d4148f270be31be17c350c13c1131f7e3a67e1ae3cb26f6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Lizard_A9": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "13844ba70aeaf22292ffc11a65a72ba531ebcc17",
+  "pixel_sha256": "88fdcf9b7fc6b4e465004bb39dca1b6d544fc994523bb0a0dbf3c5f9eaa3e51e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Piglet_Female": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -57663,6 +58983,36 @@
   "wiki_pixel_sha256": "0f242e1f4466159ee1b57e3d2cc10d32aa15fe67676cb70a98fb9064c939f68b",
   "wiki_sha1": "ee513456f1bba25e62eddbc92607808840c98907"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tame_Bunny_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "fe5b2c9617fe91933e0889a765fecbf55f4348c4",
+  "pixel_sha256": "da1926b7efcc5865ef6ee0dc51e6b555a7e1313836060a9c299007f66db61f6f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tame_Bunny_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "55a0130c4e81fb28f7ee8eedd51f301f0ecd4c4f",
+  "pixel_sha256": "15042415bedf8c6271fcaf48b175d83af890bf1cdeac697fd42da0f0c852971b",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tame_Bunny_B1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "28f387f509abe6410e262e7d6d896cb90c464d99",
+  "pixel_sha256": "35450f10929d583c0254c6e0a010d26def4c8c71a2445c12e3a781c692eaca92",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tame_Dog_C1": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -57673,6 +59023,46 @@
   "wiki_file": "T_ITEM_Workshop_Tame_Dog_C1.png",
   "wiki_pixel_sha256": "fdadc5a04b7baf9be59146e986ea096953805fafec1a680503f6e577fa29387d",
   "wiki_sha1": "c8c2bbb7f11614bc482dab5fe65d921a03a02a22"
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tortoise_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1e3064dd43341becda55bb469a2fb65fab7ac6b2",
+  "pixel_sha256": "6bb74a41377cdbd28886398f87752ae8d0c5863872464e10c10b44db6e372b3c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tortoise_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "313f1fd9888a0dd86569e252f6de6de7bc591eb7",
+  "pixel_sha256": "68ef6567340a626f8cc598111213f6992c627944feb870160885612a3b1729d8",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tortoise_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "692bfbbf2079f503d42e3b17e6c6fbbd9eb20f6b",
+  "pixel_sha256": "6994e78cd89bfa8d4e481deca2abc79a2d1e7d5a8d9f6ec49949a124d90f9893",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_Workshop_Tortoise_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "23c3a0e56eb1a782afa0332c5a42d7af9f76fab4",
+  "pixel_sha256": "f1beb7e664049288acd39f6b02dfaa60e42c597aea033708b6ef40f807bc2818",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Items/Item_Icons/Deployables/T_ITEM_XL_Advanced_Aquarium": {
   "first_seen": "25956278",
@@ -71391,6 +72781,416 @@
   "wiki_pixel_sha256": "ff26ab7bb97758ff87c5bbf259c217d86d5b04dc351ff4bd6cca9d9c59f77eb2",
   "wiki_sha1": "273dbac6307f6c4152a142e1e624d40bb9d9baa7"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Paint_Brush": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "e4c5dd91fe1c93402002bcb6eb3ad9b091add3cb",
+  "pixel_sha256": "ff123525db80bd903a5e0e9c1e5fca1bc24841463f33d5eeaeb0083d690fd022",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Basic_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2afd368743ce1aa2bbab5c741da33593201453bd",
+  "pixel_sha256": "b5fa3710d40918c639acf5fb417d4c7a72d82b90df4ab67ed84afab022f8c5c7",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Basic_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8cc5ceb3d4d9f44564a1e77506917409b90f0de5",
+  "pixel_sha256": "eb866a362acb72ca5c70336b5e2198014b0e7f8cf12d3d17ff6e097d34f7c448",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Basic_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "01979076ea4b1321cec80a9d1ddd33f808f391e4",
+  "pixel_sha256": "a3141a82efabe4056df3f01eea86c9c1424a6da80c58ebacdf25103e2d115dbd",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Basic_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a96c93428e1d7b97d3970287fae9079e7cb49c0a",
+  "pixel_sha256": "b1dde69207b90297c79607b594b6133f6f04f3a4922ee4162e560d5d77c0fb6c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern1_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "004e7d392cc4f2c15af345d08bd9044b1103e92d",
+  "pixel_sha256": "807d78f36c0402c1c81ff5ccc1e7c4ae6a760e8da38f277ca9216770a5e80d48",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern1_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "63ad2d1295dd2289f6c9ed5e74de666fc2df3b35",
+  "pixel_sha256": "4fbdbd625dd47a093de9419c987544df8c4b1127599398b196bbee3724b1ba2a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern1_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "279767e03e332ba4f5bfe5621acd3d04210c4db3",
+  "pixel_sha256": "d19deec1fc8ccbc4b9e608cbdd67664229125f9c81382423bbc278ffb35c5e6e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern1_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "93df42ffdfa7ea6741d2c29449ca6bafb5884935",
+  "pixel_sha256": "722843907409c6ccafd00722d1db9981cedec0a92bebecc403e1fb1b4de6d07c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern2_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "3586614e57f252070b050eaac38159ec26a6374d",
+  "pixel_sha256": "3a91684723d02e8bca4461dd50320349ff8d059c760a18db26d92476d8cff58d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern2_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c8fed5049eb7cb23ab8d946ca7ce994fc7a589d1",
+  "pixel_sha256": "fcb50c10400469924d6fceeed5827cf85c4d7f93eaa6bd9184212fa1c1100fdf",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern2_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a50b3d5488b8da0c31e5120f297fab990c4cffa4",
+  "pixel_sha256": "3ce44712c435a4239b6cf9c073edfb826ee3fa0a2c21db13f37b80b9b2706217",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern2_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "98b4d6c1c6c8dd6dc8e68a2bbda0f3f776710cf7",
+  "pixel_sha256": "940dc13073ec5f75799cc284d2b520c4294cfd6fcf885074720d82e42ab9e58f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern3_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "c29328f8723a5b7daac2db749dd47f7d13f149de",
+  "pixel_sha256": "19115ccff8850a055e304bd80b5e6d04c0d47210e06a97320a8545155999960e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern3_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "9117f9da176ff073d502706bede2caa78c602420",
+  "pixel_sha256": "1bc1803948add05796336c0a29608555141a07a05d5fa93adb464c83c43e4b2f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern3_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "427e33ce623ec4a014c3fac2596cd2303d82acef",
+  "pixel_sha256": "e74ccc08763663162a7d1957370aafb2f91a52d599485a957d805e145ff4a87e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern3_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "12b606918a931266b7ce8b8f62e09d83c3357649",
+  "pixel_sha256": "101322b4ad06cfe687cacb54e761fde14cc4dd71756980fc6828f5e292ed8883",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern4_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b3a276a65581a3c6d76d1c3d215967ade474ca17",
+  "pixel_sha256": "31ce8f5d0966d7defaa299c74b9623abd7a0715b4feaa8060cad5e5cba6f89b0",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern4_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b821a543c54546531488a3cf6f8ad16ab8e6f6dd",
+  "pixel_sha256": "bb91a4ddefaf8b113ab0292576fc2b783c0713dcea41f9111e580e2fb47baf7a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern4_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "237f48a277eee635be03a38ce9db1d8ad38b4f46",
+  "pixel_sha256": "440f47bf502682da90f40c4f662549cddd0da9155a421f8ccc48bd086c47f750",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Bandana_Pattern4_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "673a92903564645bd232acb81af6f1c9800964af",
+  "pixel_sha256": "b830aff013acd752ee748dbb02c77e56c97bda6955a5c2732719b5b3c93fea15",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Black": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "4325094492bd1b31ba5a07d17203038293a7f2d0",
+  "pixel_sha256": "f82a603d539225c16420a69e450bce0ac52a9961866ac5c47f6c19b3ddb772d1",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Blue": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "b508096a948e2cdf0b66b977adddc35a43e8267d",
+  "pixel_sha256": "b1e707e3f6b980808ecba0f88d651a3df53a0c702dd81d63bde35f582889f22c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Brown": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "680469a871c9cd172f955feb3e93cff511b450fc",
+  "pixel_sha256": "0124d8b49b4607fedda5b5eaf2ee4f481d7d0c3015e09d12c62bfe59ad1ba2f4",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Cyan": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6d335abaafa244a718186dcbef012b65aab3fcbf",
+  "pixel_sha256": "5471427e0d55055509d7341248507495a1b11883f5c79fe295355e3c6011ebf8",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Green": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "95d3a7c7e2db22854368260b31ff14cb9a568401",
+  "pixel_sha256": "edec1b9bbeba8337a12a6c89e4aa1e0f9511cfef68010f5bf24df72baf3901f8",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Pink": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "bf0974c1501414b79442538fa670548a178e5609",
+  "pixel_sha256": "6ea71abd7034a22238fe0336808bb8b10afc03146751f72378a98badb17ea02e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_Red": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "a5ea810dd6bd0232250c55286160b07c7d55058e",
+  "pixel_sha256": "7c8dba93de3d13580f497c7d4af71b7f974be7cc92fc72b69fb43e5da115d90f",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Basic_White": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6a2374ea7c5a8860afefdbcb54b053cb2651aac4",
+  "pixel_sha256": "d242fc785a0f0e1ab34179d31efbcdc2c34247f62d96aa6a10fd4e553bc10e4a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Black_Black": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "3c51d6a989e2f47b4aec232774064f0dd5f77cce",
+  "pixel_sha256": "9009c5a7d418bd6926c19f0fd0a6334848b317d7c0b5e479e6ecc0878bfaf2ed",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Black_Gold": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "83d6fbc582985ac22e464895e10742253a5bb2f3",
+  "pixel_sha256": "a64bb072eb85398da3048fbc1d44bb1fc20f0a7ba29d33574d4079703bf4a200",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Black_Silver": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "513b37772d63e4de8b32f12a65ff2d2ec4d42feb",
+  "pixel_sha256": "6b84d2f802e41c84e09eeca64057deaac4c9ebc2d7b546a10b4db3cbd015d71c",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Brown_Black": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5e7d08ccb2eeb96873cd881f17e4c8e585e92b9c",
+  "pixel_sha256": "62ebf3217e2f2bef4aabfbc21ff870b0e7a1040b17eae9540b8f07f529019764",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Brown_Gold": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "6b2e0c665e7e90579ea3f65ffeb9b1aab1c10c9b",
+  "pixel_sha256": "747cd6acd45f7392d0ad7e18aef228004ea7c1f51d54f21ebfd451c5ae9a1c18",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Brown_Silver": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "59a3118cef01b42c053fdc0aeaf510308b6b4fd9",
+  "pixel_sha256": "8bf114a1a26202dc3cea1178c0478e731f584308d7694617484fd60e966b2e09",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Pink_Black": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ce0ac71890adb021ebfa555ae7acc9189de0347b",
+  "pixel_sha256": "b7683781fdb1968cd6090b9fdfc541a6fe9624ca384700a9c78568f18f1c8662",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Pink_Gold": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1ff56a3fbddac974411eae1b1b6921aefe20461a",
+  "pixel_sha256": "626e60281fa18466c62f594e033b5eddd5d7918a28fda70c45017c4722face7d",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_Pink_Silver": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ca01fccb1ca2bcfe3148c053c109db31e0bfb1cf",
+  "pixel_sha256": "ebca98ba2b9a4f1d48e31bcd0a9b33d5c0a62e9c990694761b3424c4f6d37e71",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_White_Black": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1c613a66bac5134f2c828f16ce64af62522081d3",
+  "pixel_sha256": "a1285d2835bbfab20dde45cab27575d24f4f49fa07dad89e55073238ebfb0530",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_White_Gold": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "672002b8df659dd3ae44e69a7ed2ab863062a51f",
+  "pixel_sha256": "b7468711b71df633c17e0cece5a4b4223213629d77b7fe941375e430a946d06e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_Pet_Collar_Studded_White_Silver": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "355df0e9f033f71043b25bf479dea982cad28c8a",
+  "pixel_sha256": "1ed7b9943473e49510a194c81cd1794401ca89e29a62f30d64953c8aaf104838",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/UseableItems/T_ITEM_PlantBoss_Fertiliser": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -76389,6 +78189,16 @@
   "wiki_pixel_sha256": "51cbf494c526b6962392a428b8118c8446d0806da598f3d18cfb3bedd7576fc6",
   "wiki_sha1": "14a1f41e617dad2c43ff46c11010994367a4f0d9"
  },
+ "Assets/2DArt/UI/ProspectSelect/Images/T_SQ_Wildlife": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "294acc38371a206a3475e91116f450ea111c06d1",
+  "pixel_sha256": "f0f4a9b97107799c62ad3d7bf32ec2278d99eeb540c346613f63e9bc100c9719",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/ProspectSelect/LandMasses/LandMass_1": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -78438,6 +80248,116 @@
   "wiki_pixel_sha256": "c6c1bea8ebab5746a29cd3a709eb9927eef3a5baaba2eb1c4163281722cfc0cb",
   "wiki_sha1": "88cc7082ff5b9f1331f9c5995741ab523142b5fa"
  },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Fox": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "3ca05177faa89fd15a62c541ec473638ed2f41eb",
+  "pixel_sha256": "2d77b51289c48d178e7cb8cc7d944dcc9a95544878b75d1d12b6a3c0012bfdb0",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8fb0326ed445061242cb5ab930bb61a9c56cdf97",
+  "pixel_sha256": "9f8c99a1b8318a463811e4ff57eb71474c62cc088e50b42990e6f65f4715ac08",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "1124909dc03bef618551b1a8325a3cb343b6ca73",
+  "pixel_sha256": "c86db025a97ce310bcd3b0ba28b63f0877156c98abc08bb28d5a690d5745edbd",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A3": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ce8aa3a9c6b5450ae5b9aad3f7d6a362e472ede8",
+  "pixel_sha256": "e383b332073a9d89d2ed10ce77e35f634b33fc3540a13a533ae3fb1a73fa4cf6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A4": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "d2137601e430b4c792c7df4ac1582d6a2bfa6aa7",
+  "pixel_sha256": "a5038c3cc7b078ec258606c328b053319af74cd194874f2af3278720439abe73",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A5": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "8c11b94015442a94b4db98fe62c6cf855a6c6df9",
+  "pixel_sha256": "3d4a43cd7215c8346bc398b9f0f74a4afe69de1790ff47528a5e28ed4446d807",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A6": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "e7716ed84ca60c2735db1f99b4f20a852081a6bf",
+  "pixel_sha256": "d2a1f9d588b0a2a4c6572232174615c0ff8a25eaabcbb2f62ea25032a834c36a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A7": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "2af8cc67b4379852aad044f5c4a62cfa29fb6735",
+  "pixel_sha256": "e2df4bca0f960155d48417b6c631dcc3c4f71d936037d4263275c8cd46c9cdee",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A8": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "f164b77d54cd207c739d3caaff0ecbea0174249d",
+  "pixel_sha256": "37780c28a20e054b4c13cfaf21db3b4219f6cc95a411ae1c205fda9896eca307",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Tame_Lizard_A9": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "cb638138df41557c4eef169d619c7adeb97a4fea",
+  "pixel_sha256": "e5dbef2ffb388a2bd4ca9e4ab9d98772494ce314c94f2d10951c944e1e40dad6",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_TALENT_Turtle_WaterRetention": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "65410b408ecf4214a9f6061710859fcc5dea0596",
+  "pixel_sha256": "7ca062aaf2682b367f2f1015638e6d740922fff418b763aa27df554c8ef6cd7e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Talents/Companion/T_Talent_Base_ArcticMoa": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -79141,6 +81061,16 @@
   "wiki_pixel_sha256": "b6bf89d17fa67346c1a8fe80d02d63f00c04d45386e94f090d1761596f14f865",
   "wiki_sha1": "0f395b7a1a6b09f1d4ad509b159964544c510bd9"
  },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_BunnyTame_Base": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "5021422c5e411df91fd8f1f2010313fa1c953212",
+  "pixel_sha256": "010614dc5b9bd1f5993550be448589efaae1b0d1d5794b759c34f1dcb93a8ddb",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Talents/Companion/T_Talent_Cart2": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -79581,6 +81511,96 @@
   "wiki_pixel_sha256": "c97fc1ab7649f7cc47d6c73aa0695c1189ec1ab77644f24587c339180f98cf62",
   "wiki_sha1": "991e13e9cc0462a7cdf61a51925801187197c336"
  },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "263b85f2fbaca6ac2082f303377691e7661dad0b",
+  "pixel_sha256": "57fb011a43db7dc27ae8959dcd8df15104449c2a1f6b5342a4787dc7a4898bf3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_A2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ca0dd33ea20a19b200286f8dde7826380262bb16",
+  "pixel_sha256": "014da3370e7d7443881ddc93e034e1ec5d9d072802becee6c10d36fda3c066db",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_B1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "92686c2521685b78bdedf6634d28dfd7a8c8ff9c",
+  "pixel_sha256": "0ff450cbafb5721d593ccdc0f374d47aacd8f4840a73ed879290f42b6fde64a3",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_B2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ce064bd29270e2cba5ee725502181076bdeea9bf",
+  "pixel_sha256": "4c12a5187d7477031d74272147fb8d912b39f61e93d411b7d3be153b1852bf45",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_C1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "534f104ff5957ae2fd93497afed2d64a126a7fb1",
+  "pixel_sha256": "368417cf306be12cc550f88b24da826d3fafefb90cea054685be955b72acae2e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_C2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "43ea3980a0560a1e4f25d6a659b27344263cc50a",
+  "pixel_sha256": "82311770247da9878a3cf4121742dc99ff9497523eff8d47aefc561daa615b0a",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_D1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ed9e5f6f2eb1b06bcdef7707655bff54b738deb8",
+  "pixel_sha256": "bf11108e90401ec8cf7a6944915c8a391767140abeca208ddf6c2d6357e0ee9b",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_D2": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "dd8b16b7e33fbeacd66449eb81c223a6478fe321",
+  "pixel_sha256": "49a6b4f4faab6cfbce6bc16e7b017e6820eb0f09642d9989e3eb79ab44baab09",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_TameDog_E": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "ded50e172548122ed894a34e0d2d60afc426dc66",
+  "pixel_sha256": "cbec7e5bad07d68158ebc7458afb1eb20a6447a157ec23b313d865fd9d23427e",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Talents/Companion/T_Talent_Temperature": {
   "first_seen": "25956278",
   "last_changed": "25956278",
@@ -79591,6 +81611,16 @@
   "wiki_file": "T_Talent_Temperature.png",
   "wiki_pixel_sha256": "a512d28161712fe352559a1bed5651aa81ea29912283448d30657d4635511a58",
   "wiki_sha1": "17e67801d777c41c6ad47c5dec64b0c6de780673"
+ },
+ "Assets/2DArt/UI/Talents/Companion/T_Talent_Tortoise_A1": {
+  "first_seen": "27305688",
+  "last_changed": "27305688",
+  "pak_sha1": "eebc2c9d4687d845b492bcdde83e7454b2f27a55",
+  "pixel_sha256": "44e94b9e1aba9e0739bce1e1aadaaee749ec05ee2f96a68093304c38d2a6f001",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
  },
  "Assets/2DArt/UI/Talents/Companion/T_Talent_TundraMonkey_AtkSpeed": {
   "first_seen": "25956278",
