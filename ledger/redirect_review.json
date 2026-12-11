@@ -1,4 +1,9 @@
 {
+ "CRE_Bunny.png": [
+  "T_ITEM_Head_Tame_Bunny_A1.png",
+  "T_ITEM_Head_Tame_Bunny_A2.png",
+  "T_ITEM_Head_Tame_Bunny_B1.png"
+ ],
  "CRE_Cat.png": [
   "T_ITEM_Cat_Head_A1.png",
   "T_ITEM_Cat_Head_A2.png",
@@ -25,13 +30,35 @@
   "T_ITEM_Dog_Head_D2.png",
   "T_ITEM_Workshop_Dog_B2.png"
  ],
+ "CRE_Fox.png": [
+  "T_ITEM_Head_Tame_Fox_A.png",
+  "T_ITEM_Head_Tame_Fox_B.png",
+  "T_ITEM_Head_Tame_Fox_C.png"
+ ],
  "CRE_Horse.png": [
   "T_ITEM_Horse_Head_A1.png",
   "T_ITEM_Horse_Head_A2.png",
   "T_ITEM_Horse_Head_A3.png"
  ],
+ "CRE_Lizard.png": [
+  "T_ITEM_Lizard_Head_A1.png",
+  "T_ITEM_Lizard_Head_A2.png",
+  "T_ITEM_Lizard_Head_A3.png",
+  "T_ITEM_Lizard_Head_A4.png",
+  "T_ITEM_Lizard_Head_A5.png",
+  "T_ITEM_Lizard_Head_A6.png",
+  "T_ITEM_Lizard_Head_A7.png",
+  "T_ITEM_Lizard_Head_A8.png",
+  "T_ITEM_Lizard_Head_A9.png"
+ ],
  "CRE_Mammoth.png": [
   "ITEM_Mammoth_Head.png",
   "T_ITEM_Desert_Mammoth_Head.png"
+ ],
+ "CRE_Tortoise.png": [
+  "T_ITEM_Tortoise_Head_A1.png",
+  "T_ITEM_Tortoise_Head_A2.png",
+  "T_ITEM_Tortoise_Head_A3.png",
+  "T_ITEM_Tortoise_Head_A4.png"
  ]
 }
