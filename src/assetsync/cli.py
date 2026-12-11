@@ -949,14 +949,18 @@ def render_report(plan: dict) -> str:
         lines += [
             "## Missing from the scan, held",
             "",
-            f"{len(held)} textures are missing from this build's scan, more than the "
-            f"{plan.get('max_removals')} that are marked historical without asking. Usually that means "
-            "they moved to a pak the Data pipeline doesn't run AssetSync on "
-            "(`.github/icarus-pak-processors.yml`, rule `asset-sync`). Find their pak with "
-            "`tools/pak_manifest.py` on the new build and add it to the rule.",
+            (
+                f"{len(held)} textures are missing from this build's scan, more than the "
+                f"{plan.get('max_removals')} that are marked historical without asking. Usually that means "
+                "they moved to a pak the Data pipeline doesn't run AssetSync on "
+                "(`.github/icarus-pak-processors.yml`, rule `asset-sync`). Find their pak with "
+                "`tools/pak_manifest.py` on the new build and add it to the rule."
+            ),
             "",
-            f"If they really are gone: `python -m assetsync accept-removals --build {plan['build']}`, "
-            "commit and push the ledger, then run the Data pipeline again.",
+            (
+                f"If they really are gone: `python -m assetsync accept-removals --build {plan['build']}`, "
+                "commit and push the ledger, then run the Data pipeline again."
+            ),
             "",
             "| Folder | Missing |",
             "|---|---|",
