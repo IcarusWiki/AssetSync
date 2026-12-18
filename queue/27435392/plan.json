@@ -1,0 +1,68 @@
+{
+ "build": "27435392",
+ "version": "V3.1.0.161510",
+ "uploads": [],
+ "new": [
+  {
+   "texture": "Assets/2DArt/UI/Icons/ArmorAttachments/Icon_WeightCapacity",
+   "wiki_file": "Icon_WeightCapacity (ArmorAttachments).png",
+   "category": "Assets/2DArt/UI/Icons/ArmorAttachments",
+   "pixel_sha256": "b93e0a77505629facf5e188a1759419a8b92461c89f434e58d349c6dc382a1d2",
+   "png": "png/Assets/2DArt/UI/Icons/ArmorAttachments/Icon_WeightCapacity.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Farmer",
+   "wiki_file": "T_Icon_Map_NPC_Farmer (MapIcons).png",
+   "category": "Assets/2DArt/UI/Icons/MapIcons",
+   "pixel_sha256": "de8883f2e57ec6aee17dd3eda4b6ffa0ffb8a2efc06ad21d9647eb706d4c4b69",
+   "png": "png/Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Farmer.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Fisher",
+   "wiki_file": "T_Icon_Map_NPC_Fisher (MapIcons).png",
+   "category": "Assets/2DArt/UI/Icons/MapIcons",
+   "pixel_sha256": "b5b15852104fb12f2d6d371c0eeef1f612e9f506fa2b2836a787a330b78cf81d",
+   "png": "png/Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Fisher.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Hunter",
+   "wiki_file": "T_Icon_Map_NPC_Hunter (MapIcons).png",
+   "category": "Assets/2DArt/UI/Icons/MapIcons",
+   "pixel_sha256": "23e813f89e4770f24cb4fe58c7876481d3efb1a4068a2efa5994ab2d6f7bedce",
+   "png": "png/Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Hunter.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Norex",
+   "wiki_file": "T_Icon_Map_NPC_Norex (MapIcons).png",
+   "category": "Assets/2DArt/UI/Icons/MapIcons",
+   "pixel_sha256": "f4eb9d03101bd5f5b42d3fa0046034e190ab4d5eb5ed640eb5d8146a8d85e59c",
+   "png": "png/Assets/2DArt/UI/Icons/MapIcons/T_Icon_Map_NPC_Norex.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Axolotl",
+   "wiki_file": "T_ITEM_AnimalCarcass_Axolotl.png",
+   "category": "Assets/2DArt/UI/Items/Item_Icons/Carcasses",
+   "pixel_sha256": "1fcaf9bb3a8c4aee92e1e9d6e2de6a40fbfa698e589bb077ff5254c30e394597",
+   "png": "png/Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Axolotl.png"
+  },
+  {
+   "texture": "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Crawler",
+   "wiki_file": "T_ITEM_AnimalCarcass_Crawler.png",
+   "category": "Assets/2DArt/UI/Items/Item_Icons/Carcasses",
+   "pixel_sha256": "7b44616c75325a8bcb4086ff3047bd0db4008ab65c60146d832140dbf2d4de76",
+   "png": "png/Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Crawler.png"
+  }
+ ],
+ "historical": [],
+ "held_removals": [],
+ "max_removals": 20,
+ "renames": [],
+ "revived": [],
+ "moved": [],
+ "review": [],
+ "name_conflicts": [],
+ "hash_only": [],
+ "not_textures": [],
+ "ignored_recooked": 0,
+ "unchanged": 8038
+}
