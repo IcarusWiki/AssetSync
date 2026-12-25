@@ -39667,6 +39667,16 @@
   "wiki_pixel_sha256": "d2b4466a1ad126806d66330d22d0c13e0ff263b75b289559cea953d1ef0cfd95",
   "wiki_sha1": "fe1c5c99ce0e8a4bbd20dc33112549b7f4e005d9"
  },
+ "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Centipede": {
+  "first_seen": "27490282",
+  "last_changed": "27490282",
+  "pak_sha1": "bca73f366d2e8edc7624e295df959879191d1bb1",
+  "pixel_sha256": "1aceae3315f6b073d10fb4da086895adb42517673d42fa0fa9582ffa50f92e98",
+  "removed_in": null,
+  "status": "review",
+  "wiki_file": null,
+  "wiki_pixel_sha256": null
+ },
  "Assets/2DArt/UI/Items/Item_Icons/Carcasses/T_ITEM_AnimalCarcass_Chamois_Var": {
   "first_seen": "25956278",
   "last_changed": "25956278",
