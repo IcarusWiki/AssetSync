@@ -4,7 +4,7 @@ Changelog version: **V3.1.0.161510** (confirm before approving).
 
 | | Count |
 |---|---|
-| Unchanged | 8040 |
+| Unchanged | 8041 |
 | Re-cooked, pixels identical (no upload) | 0 |
 | **Uploads** (pixels changed) | 0 |
 | **New textures** (uploaded unless the name is taken on the wiki) | 8 |
