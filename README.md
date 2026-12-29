@@ -52,6 +52,28 @@ AssetSync
 
 New file pages use `== Licensing ==`, `{{License|game}}` and `[[Category:Assets/2DArt/UI/<folder>]]`.
 
+## Creature sounds
+
+The bestiary plays a sound for almost every creature. They are kept in step the same way as the pictures,
+as `File:<EventName>.ogg` in `Category:Creature sounds`, but with their own ledger (`ledger/sounds.json`),
+queue (`queue-sounds/`) and workflow (`publish-sounds.yml`).
+
+1. `python -m assetsync.sounds --game-dir "D:\...\Icarus\Icarus" --bestiary D_BestiaryData.json --out DIR`
+   renders every sound that `D_BestiaryData` names, with the FMOD libraries that come with the game. **Windows only**;
+   needs `pip install -e ".[sounds]"`. An event picks one of several recordings at random, so the random seed is
+   fixed. Silence at both ends is cut, and all sounds get the same loudness. It stops if any sound fails.
+2. `python -m assetsync.soundsync queue --rendered DIR --build ID` compares the fingerprints (of the audio before
+   the loudness change and the encoding) with the ledger and queues new and changed sounds. A newer version
+   replaces one still waiting. It stops, changing nothing, if more than half of the known sounds are missing.
+3. Push `ledger/` and `queue-sounds/` to `main`. The workflow shows a dry run and uploads after approval in `wiki-live`.
+   If more sounds are queued before the approval, that run stops and the newer one has to be approved.
+
+A file that someone else uploaded or changed is never replaced, and a deleted one isn't restored: they go to a review
+issue. Decide with `python -m assetsync.soundsync resolve NAME --upload | --adopt | --ignore`, then commit `ledger/`
+and `queue-sounds/`. A sound that leaves the game stays on the wiki.
+
+Nothing runs steps 1 and 2 by itself yet; after a game update, someone has to.
+
 ## Setup (repo admins)
 
 - Org secrets: `WIKIGG_BOT_USERNAME`, `WIKIGG_BOT_APP_PASSWORD` (a `Special:BotPasswords` login for the bot account,
