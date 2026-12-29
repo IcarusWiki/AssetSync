@@ -498,7 +498,6 @@ class MediaWikiClient:
         payload = {
             "action": "upload",
             "filename": Path(filename).name,
-            "ignorewarnings": "1" if ignore_warnings else "0",
             "comment": comment,
             "text": normalize_text(text),
             "bot": "1",
@@ -506,6 +505,9 @@ class MediaWikiClient:
             "token": self.csrf_token,
             "format": "json",
         }
+        # MediaWiki reads a yes/no parameter as yes whenever it is present, also "0".
+        if ignore_warnings:
+            payload["ignorewarnings"] = "1"
 
         upload_data = self._perform_write_request(
             lambda: self._build_multipart_request(
