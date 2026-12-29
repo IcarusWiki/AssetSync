@@ -1,9 +1,11 @@
-"""Creature sounds: render an FMOD event of the installed game to an OGG file.
+"""Creature sounds: render the sounds of the game's bestiary to OGG files.
 
-Proof of concept for one event. It uses the game's own FMOD libraries (Windows only), so nothing
-of the game is stored here. Run it as:
+Uses the FMOD libraries that come with the game, so this part runs on Windows only and nothing
+of the game's own files is stored here. soundsync.py then decides which sounds to upload.
 
-    python -m assetsync.sounds UI_BESTIARY_CRE_WOLF --game-dir "D:\\...\\Icarus" --sndfile LIBSNDFILE.dll --out DIR
+    python -m assetsync.sounds --game-dir "D:\\...\\Icarus" --bestiary D_BestiaryData.json --out DIR
+
+The game folder needs Content/FMOD/Desktop/<BANKS>.bank and Plugins/FMODStudio/Binaries/Win64.
 """
 
 from __future__ import annotations
@@ -12,14 +14,21 @@ import argparse
 import ctypes as C
 import hashlib
 import json
+import os
+import re
+import sys
 import tempfile
 import wave
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from functools import partial
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 
 RATE = 48000
-EVENT_ROOT = "event:/UI/Bestiary/CREATURES/"
+LIST = "sounds.json"
+EVENT_PATH = re.compile(r"/Game/FMOD/Events((?:/\w+)*/(\w+))\.\2")
 # UI holds most creature events, SFX_Creatures the rest. Master and its strings are always needed.
 BANKS = ("Master.strings", "Master", "UI", "SFX_Creatures")
 # Events pick one of several recordings at random. A fixed seed always picks the same one.
@@ -44,6 +53,24 @@ SFC_SET_VBR_ENCODING_QUALITY = 0x1300
 
 class SoundError(RuntimeError):
     pass
+
+
+def bestiary_events(path: Path) -> list[str]:
+    """The FMOD events of D_BestiaryData, each once: several creatures can share a sound."""
+    events: dict[str, str] = {}
+    for row in json.loads(path.read_text(encoding="utf-8-sig"))["Rows"]:
+        asset = row.get("CreatureSound")
+        if not asset or asset == "None":
+            continue
+        match = EVENT_PATH.fullmatch(asset)
+        if not match:
+            raise SoundError(f"{row['Name']}: unexpected sound path {asset}")
+        event = f"event:{match[1]}"
+        if events.setdefault(match[2], event) != event:
+            raise SoundError(f"two events have the same name: {event}, {events[match[2]]}")
+    if not events:
+        raise SoundError(f"no sounds in {path.name}")
+    return sorted(events.values())
 
 
 def file_name(event: str) -> str:
@@ -99,7 +126,10 @@ class _AdvancedSettings(C.Structure):
 
 
 def render(game_dir: Path, event: str, wav: Path) -> None:
-    """Play one event into a WAV file, faster than real time and without a sound device."""
+    """Play one event into a WAV file, faster than real time and without a sound device.
+
+    Every event gets its own FMOD system, so its random choice doesn't depend on earlier events.
+    """
     libraries = game_dir / "Plugins/FMODStudio/Binaries/Win64"
     core = C.WinDLL(str(libraries / "fmod.dll"))
     studio = C.WinDLL(str(libraries / "fmodstudio.dll"))
@@ -161,13 +191,27 @@ class _SoundInfo(C.Structure):
     ]
 
 
+def find_sndfile(given: Path | None) -> Path:
+    """The library that writes OGG: the given one, else the one inside the `soundfile` package."""
+    if given:
+        return given
+    try:
+        import _soundfile_data
+    except ImportError:
+        raise SoundError("no OGG encoder: install the `sounds` extra or pass --sndfile") from None
+    found = sorted(p for p in Path(_soundfile_data.__file__).parent.glob("*sndfile*") if p.is_file())
+    if not found:
+        raise SoundError("the soundfile package has no library for this system")
+    return found[0]
+
+
 def encode_ogg(samples: np.ndarray, out: Path, sndfile: Path, quality: float = 0.5) -> None:
     library = C.CDLL(str(sndfile))
     library.sf_open.restype = C.c_void_p
     library.sf_strerror.restype = C.c_char_p
     library.sf_writef_short.restype = C.c_int64
     info = _SoundInfo(samplerate=RATE, channels=2, format=SF_FORMAT_OGG_VORBIS)
-    file = library.sf_open(str(out).encode("mbcs"), SFM_WRITE, C.byref(info))
+    file = library.sf_open(str(out).encode("mbcs" if os.name == "nt" else "utf-8"), SFM_WRITE, C.byref(info))
     if not file:
         raise SoundError(f"cannot write {out.name}: {library.sf_strerror(None).decode()}")
     try:
@@ -186,31 +230,68 @@ def encode_ogg(samples: np.ndarray, out: Path, sndfile: Path, quality: float = 0
         library.sf_close(C.c_void_p(file))
 
 
-def make_sound(game_dir: Path, name: str, out_dir: Path, sndfile: Path) -> dict:
-    event = EVENT_ROOT + name
+def make_sound(event: str, *, game_dir: Path, out_dir: Path, sndfile: Path) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         wav = Path(folder) / "sound.wav"
         render(game_dir, event, wav)
         sound = trim(read_wav(wav))
-    out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / file_name(event)
     encode_ogg(level(sound), out, sndfile)
     return {
-        "file": out.name,
         "fingerprint": fingerprint(sound),
         "seconds": round(len(sound) / RATE, 2),
         "bytes": out.stat().st_size,
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Render one bestiary sound of the game to OGG.")
-    parser.add_argument("event", help="e.g. UI_BESTIARY_CRE_WOLF")
+def render_all(events: list[str], out_dir: Path, make: Callable[[str], dict], jobs: int = 1) -> dict[str, dict]:
+    """Render every event into ``out_dir`` and write the list, or name all failures and write none."""
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise SoundError(f"{out_dir} is not empty")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    made, errors = {}, []
+
+    def collect(event: str, result: Callable[[], dict]) -> None:
+        try:
+            made[event.rsplit("/", 1)[-1]] = result()
+        except SoundError as exc:
+            errors.append(str(exc))
+
+    if jobs == 1:
+        for event in events:
+            collect(event, partial(make, event))
+    else:
+        with ProcessPoolExecutor(jobs) as pool:
+            waiting = {pool.submit(make, event): event for event in events}
+            for future in as_completed(waiting):
+                collect(waiting[future], future.result)
+    if errors:
+        raise SoundError("\n".join(sorted(errors)))
+    made = dict(sorted(made.items()))
+    (out_dir / LIST).write_text(json.dumps(made, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return made
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Render the bestiary's creature sounds to OGG.")
     parser.add_argument("--game-dir", type=Path, required=True, help="folder with Content and Plugins")
-    parser.add_argument("--sndfile", type=Path, required=True, help="libsndfile with Vorbis support")
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    print(json.dumps(make_sound(args.game_dir, args.event, args.out, args.sndfile), indent=2))
+    parser.add_argument("--bestiary", type=Path, required=True, help="the game's D_BestiaryData.json")
+    parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
+    parser.add_argument("--sndfile", type=Path, help="libsndfile (default: the soundfile package's)")
+    parser.add_argument("--only", metavar="NAME", help="just this sound, e.g. UI_BESTIARY_CRE_WOLF")
+    parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
+    args = parser.parse_args(argv)
+    try:
+        events = bestiary_events(args.bestiary)
+        if args.only:
+            events = [e for e in events if e.endswith(f"/{args.only}")]
+            if not events:
+                raise SoundError(f"{args.only} is not in the bestiary")
+        make = partial(make_sound, game_dir=args.game_dir, out_dir=args.out, sndfile=find_sndfile(args.sndfile))
+        made = render_all(events, args.out, make, args.jobs)
+    except SoundError as exc:
+        sys.exit(str(exc))
+    print(f"{len(made)} sounds, {sum(m['bytes'] for m in made.values()) / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

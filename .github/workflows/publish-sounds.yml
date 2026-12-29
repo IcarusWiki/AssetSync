@@ -1,0 +1,97 @@
+name: Publish creature sounds
+
+# Runs when new or changed creature sounds are queued (assetsync.soundsync queue).
+# Like publish.yml: the dry run is in the job summary, and the live job waits for a reviewer
+# on the "wiki-live" environment. Kept separate, so sounds and pictures don't wait for each other.
+
+on:
+  push:
+    branches: [main]
+    paths: ["queue-sounds/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-sounds
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      has_work: ${{ steps.dry.outputs.has_work }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Dry run
+        id: dry
+        shell: bash # with pipefail, so an error in the dry run stops the workflow
+        run: |
+          python -m assetsync.soundsync publish | tee dry-run.txt
+          if grep -q "^\[dry run\]" dry-run.txt; then
+            echo "has_work=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_work=false" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo '## Planned uploads'
+            echo "Listen first: [queue-sounds]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/main/queue-sounds)"
+            echo '```'
+            cat dry-run.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: dry-run
+    if: needs.dry-run.outputs.has_work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: wiki-live
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Publish to icarus.wiki.gg
+        env:
+          WIKIGG_USERNAME: ${{ secrets.WIKIGG_BOT_USERNAME }}
+          WIKIGG_APP_PASSWORD: ${{ secrets.WIKIGG_BOT_APP_PASSWORD }}
+        run: python -m assetsync.soundsync publish --live --review-out review.md
+      - name: Commit ledger
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          mkdir -p queue-sounds # git removes the folder with its last file
+          git add -A ledger/sounds.json queue-sounds
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish creature sounds ($(date -u +%Y-%m-%d)) [skip ci]"
+            # Another workflow may have pushed to main meanwhile; replay this commit on top.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              [ "$attempt" = 3 ] && exit 1
+              sleep 10
+            done
+          fi
+      - name: Open review issue
+        if: always() && hashFiles('review.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "AssetSync sound review ($(date -u +%Y-%m-%d))" \
+            --body-file review.md

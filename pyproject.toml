@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.12"]
-sounds = ["numpy>=2"]
+sounds = ["numpy>=2", "soundfile>=0.13"]
 
 [project.scripts]
 assetsync = "assetsync.cli:main"
