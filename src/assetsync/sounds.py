@@ -19,10 +19,10 @@ import re
 import sys
 import tempfile
 import wave
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import partial
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 

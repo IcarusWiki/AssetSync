@@ -4,7 +4,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from assetsync import sounds  # noqa: E402
+from assetsync import sounds
 
 
 def tone(seconds: float, level: float) -> "np.ndarray":

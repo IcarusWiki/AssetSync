@@ -19,9 +19,9 @@ import json
 import os
 import shutil
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable
 
 from .filepage import new_file_page
 from .targets import TARGETS
