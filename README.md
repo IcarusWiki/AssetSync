@@ -66,6 +66,7 @@ queue (`queue-sounds/`) and workflow (`publish-sounds.yml`).
    the loudness change and the encoding) with the ledger and queues new and changed sounds. A newer version
    replaces one still waiting. It stops, changing nothing, if more than half of the known sounds are missing.
 3. Push `ledger/` and `queue-sounds/` to `main`. The workflow shows a dry run and uploads after approval in `wiki-live`.
+   If more sounds are queued before the approval, that run stops and the newer one has to be approved.
 
 A file that someone else uploaded or changed is never replaced, and a deleted one isn't restored: they go to a review
 issue. Decide with `python -m assetsync.soundsync resolve NAME --upload | --adopt | --ignore`, then commit `ledger/`

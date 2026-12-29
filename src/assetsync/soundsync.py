@@ -3,6 +3,7 @@
     python -m assetsync.soundsync queue --rendered DIR --build ID [--version V3.0.26.156677]
     python -m assetsync.soundsync publish [--live] [--review-out FILE]
     python -m assetsync.soundsync resolve NAME --upload | --adopt | --ignore
+    python -m assetsync.soundsync merge --before FILE --after FILE   [CI, after publish]
 
 `queue` takes the folder that sounds.py made. ``ledger/sounds.json`` holds each sound's fingerprint
 in the game and on the wiki; where they differ, the OGG waits in ``queue-sounds/``. There is one
@@ -20,6 +21,7 @@ import shutil
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Callable
 
 from .filepage import new_file_page
 from .targets import TARGETS
@@ -99,6 +101,10 @@ def queue_sounds(ledger: Ledger, rendered: Path, queue: Path, build: str, versio
         if name not in sounds:
             ledger[name].removed_in = build
             print(f"no longer in the game: {name} (its file stays on the wiki)")
+    _drop_finished(ledger, queue)
+
+
+def _drop_finished(ledger: Ledger, queue: Path) -> None:
     for name, record in ledger.items():
         if not record.waiting:
             (queue / f"{name}.ogg").unlink(missing_ok=True)
@@ -120,20 +126,33 @@ def _upload(client: MediaWikiClient, name: str, record: SoundRecord, data: bytes
     return "MediaWiki warned: " + ", ".join(f"{key} ({value})" for key, value in warnings.items())
 
 
-def publish(ledger: Ledger, queue: Path, client: MediaWikiClient, *, live: bool, review: list[str]) -> int:
-    """Upload the waiting sounds. Returns how many failed; those stay queued for the next run."""
+def publish(
+    ledger: Ledger,
+    queue: Path,
+    client: MediaWikiClient,
+    *,
+    live: bool,
+    review: list[str],
+    save: Callable[[], None],
+) -> int:
+    """Upload the waiting sounds. Returns how many failed; those are tried again by the next run.
+
+    ``save`` stores the ledger. It is called after each sound, before its queue file is deleted,
+    so a run that is cut off never forgets an upload.
+    """
     names = [n for n, r in sorted(ledger.items()) if r.waiting and not r.review_reason]
     if not names:
         print("No sounds to upload.")
         return 0
-    lost = [n for n in names if not (queue / f"{n}.ogg").is_file()]
-    if lost:
-        raise SoundSyncError(f"not in the queue folder: {', '.join(lost)}; run `queue` again")
+    failures = 0
+    for name in [n for n in names if not (queue / f"{n}.ogg").is_file()]:
+        failures += live
+        names.remove(name)
+        print(f"SKIPPED {name}: not in the queue folder; the next `queue` run adds it again")
     on_wiki = file_info(client, [f"{n}.ogg" for n in names])
     if live and not client.page_exists(f"Category:{CATEGORY}"):
-        client.edit_page(f"Category:{CATEGORY}", CATEGORY_TEXT, "Automated asset update")
+        client.edit_page(f"Category:{CATEGORY}", CATEGORY_TEXT, "Automated asset update", nocreate=False)
 
-    failures = 0
     for name in names:
         record, path = ledger[name], queue / f"{name}.ogg"
         data = path.read_bytes()
@@ -159,10 +178,33 @@ def publish(ledger: Ledger, queue: Path, client: MediaWikiClient, *, live: bool,
             print(f"  not uploaded: {reason}")
             record.review_reason = reason
             review.append(f"- [ ] `{name}` -> `File:{name}.ogg` (build {record.build}): {reason}")
+            save()
             continue
         record.wiki_fingerprint, record.wiki_sha1, record.decision = record.fingerprint, sha1, ""
+        save()
         path.unlink()
     return failures
+
+
+def merge(ledger: Ledger, before: Ledger, after: Ledger, queue: Path) -> None:
+    """Add what a publish run did (``before`` -> ``after``) to the ledger as main has it now.
+
+    main can have moved on during the run: sounds queued, removed or changed again. Merging the
+    file as text would conflict then, and the uploads would be forgotten.
+    """
+    for name, result in after.items():
+        record = ledger.get(name)
+        if record is None or result == before.get(name):
+            continue
+        if result.review_reason:
+            if not record.decision:
+                record.review_reason = result.review_reason
+            continue
+        record.wiki_fingerprint, record.wiki_sha1 = result.wiki_fingerprint, result.wiki_sha1
+        record.review_reason = None
+        if record.decision == "upload":
+            record.decision = ""
+    _drop_finished(ledger, queue)
 
 
 def resolve(ledger: Ledger, name: str, decision: str, queue: Path, client: MediaWikiClient) -> None:
@@ -175,10 +217,14 @@ def resolve(ledger: Ledger, name: str, decision: str, queue: Path, client: Media
             raise SoundSyncError(f"File:{name}.ogg is not on the wiki")
         record.wiki_fingerprint, record.wiki_sha1, record.decision = record.fingerprint, current["sha1"], ""
     else:
+        # Kept until it is used, so it must not wait for some future version of the sound.
+        if decision == "upload" and (record.removed_in or record.fingerprint == record.wiki_fingerprint):
+            raise SoundSyncError(f"{name}: nothing to upload")
         record.decision = decision
+        if decision == "upload" and not (queue / f"{name}.ogg").is_file():
+            print(f"{name} isn't in the queue folder; the next `queue` run adds it")
     record.review_reason = None
-    if not record.waiting:
-        (queue / f"{name}.ogg").unlink(missing_ok=True)
+    _drop_finished(ledger, queue)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -199,6 +245,9 @@ def main(argv: list[str] | None = None) -> None:
     action.add_argument("--adopt", dest="decision", action="store_const", const="adopt",
                         help="Keep the wiki's file until the sound changes in the game")
     action.add_argument("--ignore", dest="decision", action="store_const", const="ignore", help="Never upload it")
+    p = sub.add_parser("merge", help="Add a publish run's results to a newer ledger")
+    p.add_argument("--before", type=Path, required=True, help="sounds.json as the run found it")
+    p.add_argument("--after", type=Path, required=True, help="sounds.json as the run left it")
     args = parser.parse_args(argv)
 
     target = TARGETS["live"]
@@ -210,13 +259,11 @@ def main(argv: list[str] | None = None) -> None:
             queue_sounds(ledger, args.rendered, queue, args.build, args.version)
         elif args.command == "resolve":
             resolve(ledger, args.name, args.decision, queue, target.client(login=False))
+        elif args.command == "merge":
+            merge(ledger, load(args.before), load(args.after), queue)
         else:
-            client = target.client(login=args.live)
-            try:
-                failures = publish(ledger, queue, client, live=args.live, review=review)
-            finally:
-                if args.live:
-                    save(ledger, path)  # keep what was uploaded, also when a later step breaks
+            failures = publish(ledger, queue, target.client(login=args.live), live=args.live, review=review,
+                               save=lambda: save(ledger, path))
             if review and args.review_out:
                 args.review_out.write_text("\n".join(review) + "\n", encoding="utf-8")
     except (SoundSyncError, MediaWikiError) as exc:

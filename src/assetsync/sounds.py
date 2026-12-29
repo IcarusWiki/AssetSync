@@ -150,7 +150,7 @@ def render(game_dir: Path, event: str, wav: Path) -> None:
         check(core.FMOD_System_SetSoftwareFormat(mixer, RATE, FMOD_SPEAKERMODE_STEREO, 0), "setting the format")
         check(
             studio.FMOD_Studio_System_Initialize(
-                system, 256, FMOD_STUDIO_INIT_SYNCHRONOUS_UPDATE, 0, C.c_char_p(str(wav).encode("mbcs"))
+                system, 256, FMOD_STUDIO_INIT_SYNCHRONOUS_UPDATE, 0, C.c_char_p(str(wav).encode("utf-8"))
             ),
             "opening the output",
         )
